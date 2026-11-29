@@ -28,6 +28,7 @@ import { loadDirectoryV3Cached, MPS_COLUMNS, type SeasonLine, type TeamLine } fr
 import { focusSeason, profileFor, type PlayerProfile, type PlayerSeasonRow } from "./profile";
 import type { TableLine } from "./SeasonStats";
 import { seasonStanding, type StandingPool } from "./standing";
+import { ARCHIVED_TEAM_LABEL } from "@/app/lib/archivedTeams";
 
 type PlayerRow = {
   id: number;
@@ -162,11 +163,14 @@ async function loadLooseProfile(playerId: number): Promise<PlayerProfile | null>
 
   const teamLines: TableLine[] = lines.map((line) => {
     const team = teamsById.get(line.teamId);
+    // An archived team is never named (lib/archivedTeams.ts): its numbers
+    // stay, under the label, with no logo and no link.
+    const shown = live(team);
     return {
       key: `team-${line.teamId}`,
-      label: team?.name || "Ομάδα",
-      href: live(team) ? `/OMADA/${line.teamId}` : null,
-      logo: team?.logo ?? null,
+      label: shown ? team.name || "Ομάδα" : team ? ARCHIVED_TEAM_LABEL : "Ομάδα",
+      href: shown ? `/OMADA/${line.teamId}` : null,
+      logo: shown ? (team.logo ?? null) : null,
       stats: line.stats,
     };
   });
@@ -218,6 +222,8 @@ async function loadLooseProfile(playerId: number): Promise<PlayerProfile | null>
 
 const loadLooseProfileCached = unstable_cache(loadLooseProfile, ["preview-player-profile-loose"], {
   revalidate: 300,
+  // Dropped when a team is archived or restored (revalidateArchivedTeamSurfaces).
+  tags: ["archived-teams"],
 });
 
 /** The profile of any player by id; null for an unknown or dummy player. */

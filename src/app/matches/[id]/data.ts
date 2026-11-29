@@ -4,6 +4,7 @@
 // involved are read so their big cards carry the same six figures as on their
 // profile.
 import "server-only";
+import { getArchivedTeamIds, involvesArchivedTeam } from "@/app/lib/archivedTeams";
 
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getActiveSeasonCached } from "@/app/lib/seasonScope";
@@ -92,9 +93,21 @@ async function fetchSeasonStats(label: string, playerIds: number[]): Promise<Map
   return out;
 }
 
-export async function loadMatchView(id: number): Promise<MatchView | null> {
+/**
+ * null when there is no such match, or when it has an archived team on either
+ * side and the viewer is not staff (lib/archivedTeams.ts): the public never
+ * sees those matches; staff still reach them to fix the data.
+ */
+export async function loadMatchView(
+  id: number,
+  { includeArchived = false }: { includeArchived?: boolean } = {},
+): Promise<MatchView | null> {
   const match = await fetchMatch(id);
   if (!match) return null;
+  if (!includeArchived) {
+    const archived = await getArchivedTeamIds();
+    if (involvesArchivedTeam({ team_a_id: match.team_a?.id, team_b_id: match.team_b?.id }, archived)) return null;
+  }
 
   const teamA: MatchTeam = { id: match.team_a.id, name: match.team_a.name, logo: match.team_a.logo ?? null };
   const teamB: MatchTeam = { id: match.team_b.id, name: match.team_b.name, logo: match.team_b.logo ?? null };

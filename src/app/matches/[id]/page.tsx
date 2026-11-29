@@ -42,7 +42,7 @@ export default async function MatchDetailPage({
   const id = parseId(rawId) as number | null;
   if (!id) notFound();
 
-  const view = await loadMatchView(id);
+  const view = await loadMatchView(id, { includeArchived: isAdmin });
   if (!view) notFound();
 
   return (

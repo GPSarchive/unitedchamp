@@ -18,6 +18,7 @@ import { formatSeason } from "@/app/geniki-katataxi/rules";
 import { computeGeneralStandingsCached } from "@/app/geniki-katataxi/points";
 import { getSeasonStandings } from "@/app/lib/refreshStandings";
 import { getActiveSeason, listSeasons } from "@/app/lib/seasons";
+import { getArchivedTeamIds, withoutArchivedMatches, withoutArchivedTeamRows } from "@/app/lib/archivedTeams";
 
 export interface RecapPodiumTeam {
   teamId: number;
@@ -176,8 +177,14 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
   const tids = tours.map((t) => t.id);
   if (!tids.length) return null;
 
+  // Archived teams are invisible publicly (lib/archivedTeams.ts): their
+  // matches leave the match totals/records and the teams leave podium,
+  // honours and team counts. Player aggregates are kept as they are.
+  const archived = await getArchivedTeamIds();
+  const visibleTeam = (id: number | null | undefined) => (id != null && !archived.has(Number(id)) ? id : null);
+
   // ── Season matches (for totals, records, honour date ranges).
-  const matches = await fetchAllPages<{
+  const allMatches = await fetchAllPages<{
     id: number;
     tournament_id: number;
     match_date: string | null;
@@ -197,6 +204,7 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
       .order("id")
       .range(from, to)
   );
+  const matches = withoutArchivedMatches(allMatches, archived);
 
   const finished = matches.filter((m) => m.status === "finished");
   const totalGoals = finished.reduce(
@@ -244,13 +252,14 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
   try {
     const stored = await getSeasonStandings(seasonLabel);
     if (stored.length > 0) {
-      podiumLines = stored
+      podiumLines = withoutArchivedTeamRows(stored, archived)
         .slice(0, 3)
         .map((r) => ({ teamId: r.team_id, points: r.points, titles: r.titles, wins: r.wins }));
     } else {
       const standings = await computeGeneralStandingsCached();
       const lines = standings.bySeason.get(seasonLabel) ?? [];
       podiumLines = lines
+        .filter((l) => visibleTeam(l.teamId) != null)
         .slice(0, 3)
         .map((l) => ({ teamId: l.teamId, points: l.points, titles: l.titles, wins: l.wins }));
     }
@@ -287,7 +296,7 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
   const { data: playerRows } = await supabaseAdmin
     .from("player")
     .select(
-      "id, first_name, last_name, photo, deleted_at, player_teams(team_id, team:team_id(id, name, logo))"
+      "id, first_name, last_name, photo, deleted_at, player_teams(team_id, team:team_id(id, name, logo, deleted_at))"
     )
     .in("id", candidateIds.length ? candidateIds : [-1]);
 
@@ -295,7 +304,8 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
     (playerRows ?? [])
       .filter((p: any) => !p.deleted_at)
       .map((p: any) => {
-        const team = Array.isArray(p.player_teams) ? p.player_teams[0]?.team : null;
+        const rawTeam = Array.isArray(p.player_teams) ? p.player_teams[0]?.team : null;
+        const team = rawTeam?.deleted_at ? null : rawTeam;
         // Placeholder markers exist in both .svg and .jpg forms in the data.
         const hasRealPhoto = p.photo && !String(p.photo).startsWith("/player-placeholder");
         return [
@@ -397,7 +407,7 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
   const honours: RecapHonour[] = tours
     .map((t) => {
       const r = rangeByTid.get(t.id);
-      const winnerId = t.winner_team_id ?? MANUAL_WINNER_OVERRIDES[t.id] ?? null;
+      const winnerId = visibleTeam(t.winner_team_id ?? MANUAL_WINNER_OVERRIDES[t.id] ?? null);
       const winner = winnerId ? teamInfo.get(winnerId) : null;
       return {
         tournamentId: t.id,
@@ -463,7 +473,7 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
     .from("tournament_teams")
     .select("team_id")
     .in("tournament_id", tids);
-  const distinctTeams = new Set((tt ?? []).map((r) => r.team_id)).size;
+  const distinctTeams = new Set(withoutArchivedTeamRows(tt, archived).map((r) => r.team_id)).size;
 
   return {
     seasonLabel,
@@ -523,6 +533,49 @@ async function computeSeasonRecap(forLabel: string): Promise<SeasonRecapData | n
   };
 }
 
+/**
+ * A STORED recap (season_recaps) with archived teams taken out, for display:
+ * the snapshot was written with names baked in, and a team may have been
+ * archived after it (lib/archivedTeams.ts). Totals stay as stored. Names are
+ * matched within the recap's own season only, and never when a visible team of
+ * that season has the same name.
+ */
+export async function hideArchivedInRecap(recap: SeasonRecapData): Promise<SeasonRecapData> {
+  const { data, error } = await supabaseAdmin
+    .from("teams")
+    .select("id, name, deleted_at")
+    .eq("season_label", recap.seasonLabel)
+    .range(0, 1999);
+  if (error) throw new Error(`hideArchivedInRecap: ${error.message}`);
+  const norm = (n: string | null | undefined) => (n ?? "").trim().toLocaleUpperCase("el");
+  const visibleNames = new Set((data ?? []).filter((t) => !t.deleted_at).map((t) => norm(t.name)));
+  const archivedNames = new Set(
+    (data ?? []).filter((t) => t.deleted_at && !visibleNames.has(norm(t.name))).map((t) => norm(t.name)),
+  );
+  const globalArchived = await getArchivedTeamIds();
+  if (archivedNames.size === 0 && !recap.podium.some((p) => globalArchived.has(p.teamId))) return recap;
+  const gone = (name: string | null | undefined) => !!name && archivedNames.has(norm(name));
+  const { highestScoring, bestHaul, mostTeamWins } = recap.records;
+  return {
+    ...recap,
+    podium: recap.podium.filter((p) => !globalArchived.has(p.teamId) && !gone(p.name)),
+    honours: recap.honours.map((h) => (gone(h.winnerName) ? { ...h, winnerName: null, winnerLogo: null } : h)),
+    awards: Object.fromEntries(
+      Object.entries(recap.awards).map(([k, a]) => [
+        k,
+        a && gone(a.teamName) ? { ...a, teamName: null, teamLogo: null } : a,
+      ]),
+    ) as SeasonRecapData["awards"],
+    records: {
+      ...recap.records,
+      highestScoring:
+        highestScoring && (gone(highestScoring.teamAName) || gone(highestScoring.teamBName)) ? null : highestScoring,
+      bestHaul: bestHaul && (gone(bestHaul.teamName) || gone(bestHaul.opponentName)) ? null : bestHaul,
+      mostTeamWins: mostTeamWins && gone(mostTeamWins.teamName) ? null : mostTeamWins,
+    },
+  };
+}
+
 /** Recap of exactly one season label (no cache) — for season_recaps snapshots. */
 export async function computeSeasonRecapFor(seasonLabel: string): Promise<SeasonRecapData | null> {
   return computeSeasonRecap(seasonLabel);
@@ -550,7 +603,7 @@ const loadSeasonRecapCached = unstable_cache(
           .eq("season_label", s.label)
           .maybeSingle();
         if (error) throw new Error(`season_recaps: ${error.message}`);
-        if (data?.payload) return data.payload as SeasonRecapData;
+        if (data?.payload) return hideArchivedInRecap(data.payload as SeasonRecapData);
       }
       return null;
     } catch (e) {

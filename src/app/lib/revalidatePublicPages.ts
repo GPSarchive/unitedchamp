@@ -102,6 +102,23 @@ export function revalidateTournamentSurfaces(tournamentId: number | string) {
   revalidatePath(`/tournaments/${tournamentId}/v2-dark`);
 }
 
+/** unstable_cache tag on loaders that print team names (players directory,
+ *  player profiles). Must match the tags in paiktes/data.ts and
+ *  paiktes/profileLoader.ts. */
+const ARCHIVED_TEAMS_TAG = "archived-teams";
+
+/**
+ * A team was archived or restored. Archived teams and every match they played
+ * are invisible publicly (lib/archivedTeams.ts), so almost every public page
+ * changes: the same sweep as a season change, plus the player caches.
+ */
+export function revalidateArchivedTeamSurfaces(teamId: number | string, seasonLabel?: string | null) {
+  revalidateSeasonSurfaces(...(seasonLabel ? [seasonLabel] : []));
+  revalidateTag(ARCHIVED_TEAMS_TAG, "max");
+  revalidatePath(`/OMADA/${teamId}`);
+  revalidatePath("/matches/[id]", "page");
+}
+
 /** Surfaces that render player aggregate stats (leaderboards, home top players). */
 export function revalidatePlayerStatSurfaces() {
   revalidatePath("/");

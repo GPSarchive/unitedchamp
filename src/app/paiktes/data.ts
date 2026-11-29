@@ -14,6 +14,7 @@ import { aggregateTournamentBuckets, chunk, type MpsRow } from "@/app/lib/player
 import { ageFromBirthDate } from "@/app/lib/playerAge";
 import { loadDirectory, STAT_COLUMNS, toTuple, type StatColumns } from "@/app/preview/paiktes-v2/data";
 import type { DirectoryData, DirectoryTeam, StatTuple } from "@/app/preview/paiktes-v2/model";
+import { ARCHIVED_TEAM_LABEL } from "@/app/lib/archivedTeams";
 
 export type SeasonLine = {
   /** Storage key of the season, e.g. "2025-2026". */
@@ -154,14 +155,18 @@ export async function loadDirectoryV3(): Promise<DirectoryV3> {
   for (const id of playerIds) {
     for (const line of teamLines.get(id) ?? []) if (!listed.has(line.teamId)) unlisted.add(line.teamId);
   }
+  // An archived team is never named (lib/archivedTeams.ts): the player's
+  // numbers for it stay, under the label.
   const extraTeams = (
-    await fetchInBatches<{ id: number; name: string | null; logo: string | null }>(
+    await fetchInBatches<{ id: number; name: string | null; logo: string | null; deleted_at: string | null }>(
       "teams",
       "id",
       [...unlisted],
-      "id, name, logo",
+      "id, name, logo, deleted_at",
     )
-  ).map((t) => ({ id: t.id, name: t.name ?? "", logo: t.logo }));
+  ).map((t) =>
+    t.deleted_at ? { id: t.id, name: ARCHIVED_TEAM_LABEL, logo: null } : { id: t.id, name: t.name ?? "", logo: t.logo },
+  );
 
   const historyByPlayer = new Map<number, SeasonLine[]>();
   for (const row of seasonRows) {
@@ -201,4 +206,6 @@ export async function loadDirectoryV3(): Promise<DirectoryV3> {
  */
 export const loadDirectoryV3Cached = unstable_cache(loadDirectoryV3, ["preview-paiktes-v3-directory"], {
   revalidate: 300,
+  // Dropped when a team is archived or restored (revalidateArchivedTeamSurfaces).
+  tags: ["archived-teams"],
 });

@@ -162,7 +162,7 @@ export default async function StagesPage({ params }: { params: Promise<{ id: str
         const own = tablesOf.get(stage.id) ?? null;
         return own ? { stage, state, tables: own, bracket: null } : null;
       }
-      const bracket = buildBracket(base.matches.filter((m) => m.stageId === stage.id));
+      const bracket = buildBracket(base.bracketMatches.filter((m) => m.stageId === stage.id));
       return bracket || live ? { stage, state, tables: null, bracket } : null;
     })
     .filter((b): b is Block => b !== null);
