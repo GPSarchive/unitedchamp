@@ -6,8 +6,8 @@ import "server-only";
 
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getSeasonStandings } from "@/app/lib/refreshStandings";
-import { getSeasonByLabel } from "@/app/lib/seasons";
 import { rankVisible } from "@/app/geniki-katataxi/standingsShape";
+import { getArchivedTeamIds, withoutArchivedMatches } from "@/app/lib/archivedTeams";
 import {
   type Team,
   type PlayerAssociation,
@@ -121,6 +121,8 @@ export async function loadTeamPageData(teamId: number): Promise<TeamPageResult> 
         status,
         team_a_score,
         team_b_score,
+        team_a_id,
+        team_b_id,
         team_a:teams!matches_team_a_id_fkey (id, name, logo),
         team_b:teams!matches_team_b_id_fkey (id, name, logo),
         tournament:tournament_id (id, name)
@@ -133,7 +135,9 @@ export async function loadTeamPageData(teamId: number): Promise<TeamPageResult> 
   ]);
 
   if (teamError) return { ok: false, error: teamError.message };
-  if (!team) return { ok: false, error: "Η ομάδα δεν βρέθηκε", notFound: true };
+  // An archived team has no public page (lib/archivedTeams.ts).
+  if (!team || team.deleted_at) return { ok: false, error: "Η ομάδα δεν βρέθηκε", notFound: true };
+  const archived = await getArchivedTeamIds();
 
   const seen = new Set<number>();
   const tournaments = (tournamentMembership ?? [])
@@ -153,7 +157,7 @@ export async function loadTeamPageData(teamId: number): Promise<TeamPageResult> 
   // Aggregate player stats from match_player_stats for this team's finished matches
   const matchIds = (teamMatches ?? []).map((m) => m.id);
   const seasonLabel = (team.season_label as string | null) ?? null;
-  const [{ data: matchPlayerStats }, standingRows, seasonRow] = await Promise.all([
+  const [{ data: matchPlayerStats }, standingRows] = await Promise.all([
     matchIds.length
       ? supabaseAdmin
           .from("match_player_stats")
@@ -167,17 +171,18 @@ export async function loadTeamPageData(teamId: number): Promise<TeamPageResult> 
           return [];
         })
       : Promise.resolve([]),
-    seasonLabel ? getSeasonByLabel(seasonLabel).catch(() => null) : Promise.resolve(null),
   ]);
 
   // Γενική Κατάταξη position with the SAME rule as the table the page links
-  // to (standingsShape.rankVisible): the live page hides soft-deleted teams
-  // and closes the ranks up, the archive shows every team of the season.
+  // to (standingsShape.rankVisible): archived teams are hidden in every
+  // season (lib/archivedTeams.ts) and the ranks close up.
   let standing: TeamPageData["standing"] = null;
   if (seasonLabel && standingRows.length > 0) {
-    let visibleQuery = supabaseAdmin.from("teams").select("id").eq("season_label", seasonLabel);
-    if (seasonRow?.status === "active") visibleQuery = visibleQuery.is("deleted_at", null);
-    const { data: visibleTeams, error: visibleErr } = await visibleQuery;
+    const { data: visibleTeams, error: visibleErr } = await supabaseAdmin
+      .from("teams")
+      .select("id")
+      .eq("season_label", seasonLabel)
+      .is("deleted_at", null);
     if (visibleErr) console.error("[loadTeamPageData] visible teams:", visibleErr.message);
     const ranked = rankVisible(
       standingRows,
@@ -220,7 +225,8 @@ export async function loadTeamPageData(teamId: number): Promise<TeamPageResult> 
       wins: winsList ?? [],
       playerAssociations,
       seasonStatsByPlayer,
-      matches: (matchesData as unknown as Match[] | null) ?? null,
+      // Matches against an archived team are not shown; player numbers above keep them.
+      matches: matchesData ? (withoutArchivedMatches(matchesData, archived) as unknown as Match[]) : null,
       standing,
     },
   };

@@ -13,6 +13,8 @@ import { notFound, redirect } from "next/navigation";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getSeasonByLabel } from "@/app/lib/seasons";
 import { loadTournamentIntoStore } from "@/app/tournaments/loadTournamentIntoStore";
+import { hideArchivedTeams } from "@/app/tournaments/hideArchivedTeams";
+import { getArchivedTeamIds } from "@/app/lib/archivedTeams";
 import { signSingleTournamentLogo } from "@/app/tournaments/signTournamentLogos";
 import TournamentClientV2Dark from "@/app/tournaments/[id]/v2-dark/TournamentClientV2Dark";
 
@@ -29,9 +31,10 @@ export default async function ArchivedTournamentPage({
   const season = await getSeasonByLabel(label);
   if (!season) notFound();
 
-  let data: Awaited<ReturnType<typeof loadTournamentIntoStore>>;
+  let data: ReturnType<typeof hideArchivedTeams>;
   try {
-    data = await loadTournamentIntoStore(tournamentId, supabaseAdmin);
+    // Archived teams are invisible publicly (lib/archivedTeams.ts).
+    data = hideArchivedTeams(await loadTournamentIntoStore(tournamentId, supabaseAdmin), await getArchivedTeamIds());
   } catch (error) {
     console.error("Error loading archived tournament:", error);
     return (

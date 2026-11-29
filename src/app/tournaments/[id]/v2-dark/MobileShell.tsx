@@ -36,6 +36,8 @@ import { SURFACE, layers, layer, STRIP_TOP, STRIP_BOTTOM, LINE, CHIP, BUTTON_SHA
 type Data = {
   tournament: Tournament;
   teams: Team[];
+  /** Archived teams' stand-ins, for the id → team lookup only (tournaments/hideArchivedTeams.ts). */
+  placeholderTeams?: Team[];
   players: Player[];
   matches: DraftMatch[];
   stages: Stage[];
@@ -90,11 +92,13 @@ export default function MobileShell({ data }: { data: Data }) {
     groups,
   } = data;
 
+  const placeholderTeams = data.placeholderTeams;
   const teamById = useMemo(() => {
     const m = new Map<number, Team>();
+    placeholderTeams?.forEach((t) => m.set(t.id, t));
     teams.forEach((t) => m.set(t.id, t));
     return m;
-  }, [teams]);
+  }, [teams, placeholderTeams]);
 
   const groupById = useMemo(() => {
     const m = new Map<number, Group>();

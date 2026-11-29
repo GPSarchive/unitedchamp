@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getActiveScope } from "@/app/lib/seasonScope";
+import { excludeArchivedMatchesInQuery, getArchivedTeamIds } from "@/app/lib/archivedTeams";
 
 const PAGE_SIZE = 12;
 const MAX_PAGE = 500;
@@ -55,6 +56,10 @@ export async function GET(req: NextRequest) {
     .in("tournament_id", ids)
     // A match with no date yet is not shown on public pages.
     .not("match_date", "is", null);
+
+  // Archived teams are invisible publicly: filter in SQL so pages and the
+  // total stay right.
+  q = excludeArchivedMatchesInQuery(q, await getArchivedTeamIds());
 
   // The two tabs must PARTITION all dated matches — nothing may vanish from
   // both. upcoming = future-dated and not finished; past = finished OR

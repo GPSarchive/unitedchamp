@@ -13,7 +13,7 @@ type StatKey = "goals" | "assists" | "mvp_count" | "best_gk_count";
 
 const SELECT = `player_id, matches, goals, assists, mvp_count, best_gk_count, primary_team_id,
   player:player_id(id, first_name, last_name, photo, deleted_at),
-  team:primary_team_id(id, name, logo)`;
+  team:primary_team_id(id, name, logo, deleted_at)`;
 
 async function topBy(seasonLabel: string, key: StatKey) {
   const { data, error } = await supabaseAdmin
@@ -31,7 +31,8 @@ async function topBy(seasonLabel: string, key: StatKey) {
 
 function toEntry(stat: any): TopPlayerData {
   const p = stat.player as any;
-  const team = stat.team as any;
+  // An archived team is never printed (lib/archivedTeams.ts).
+  const team = (stat.team as any)?.deleted_at ? null : (stat.team as any);
   const teamLogoUrl = team?.logo ? resolveImageUrl(team.logo, ImageType.TEAM) : null;
   // Placeholder markers exist in both .svg and .jpg forms in the data.
   const hasRealPhoto = p?.photo && !String(p.photo).startsWith("/player-placeholder");

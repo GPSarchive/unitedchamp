@@ -16,7 +16,7 @@ export function labelContext(base: Base): LabelContext {
   const knockout = new Map<number, KnockoutRound>();
   for (const stage of base.stages) {
     if (stage.kind !== "knockout") continue;
-    const bracket = buildBracket(base.matches.filter((m) => m.stageId === stage.id));
+    const bracket = buildBracket(base.bracketMatches.filter((m) => m.stageId === stage.id));
     if (bracket) for (const [matchId, round] of knockoutRounds(bracket)) knockout.set(matchId, round);
   }
   return { stages: new Map(base.stages.map((s) => [s.id, s])), knockout };

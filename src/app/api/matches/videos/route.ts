@@ -9,6 +9,7 @@
 // videos attached to older matches still surface on the first page.
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
+import { excludeArchivedMatchesInQuery, getArchivedTeamIds } from "@/app/lib/archivedTeams";
 
 const PAGE_SIZE = 10;
 
@@ -41,6 +42,9 @@ export async function GET(req: NextRequest) {
       `created_at.lt.${cursorDate},and(created_at.eq.${cursorDate},id.lt.${Number(cursorId)})`
     );
   }
+
+  // Archived teams are invisible publicly (lib/archivedTeams.ts).
+  query = excludeArchivedMatchesInQuery(query, await getArchivedTeamIds());
 
   const { data, error } = await query;
 

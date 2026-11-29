@@ -12,10 +12,10 @@ import "server-only";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { fetchInBatches } from "@/app/lib/supabasePaging";
 import { nowWallClockIso } from "@/app/lib/datetime";
-import { getActiveSeasonCached } from "@/app/lib/seasonScope";
 import { getSeasonByLabel } from "@/app/lib/seasons";
 import { getSeasonStandings } from "@/app/lib/refreshStandings";
 import { rankVisible } from "@/app/geniki-katataxi/standingsShape";
+import { getArchivedTeamIds, involvesArchivedTeam } from "@/app/lib/archivedTeams";
 import { kickoffEpoch } from "./clock";
 import {
   isKeeper,
@@ -152,12 +152,15 @@ async function loadTables(teamId: number): Promise<GroupTable[]> {
     groupIds.length
       ? supabaseAdmin.from("tournament_groups").select("id, name").in("id", groupIds)
       : Promise.resolve({ data: [] as { id: number; name: string | null }[], error: null }),
-    supabaseAdmin.from("teams").select("id, name, logo").in("id", teamIds),
+    supabaseAdmin.from("teams").select("id, name, logo, deleted_at").in("id", teamIds),
   ]);
   if (groupsRes.error) throw new Error(`Failed reading tournament_groups: ${groupsRes.error.message}`);
   if (teamsRes.error) throw new Error(`Failed reading teams: ${teamsRes.error.message}`);
   const groupName = new Map((groupsRes.data ?? []).map((g) => [Number(g.id), (g.name as string | null) ?? null]));
   const teamInfo = new Map((teamsRes.data ?? []).map((t) => [Number(t.id), t]));
+  // An archived team's row is left out; the others keep their stored numbers
+  // (lib/archivedTeams.ts).
+  const archivedInTables = new Set((teamsRes.data ?? []).filter((t) => t.deleted_at).map((t) => Number(t.id)));
   const stageInfo = new Map((stagesRes.data ?? []).map((s) => [Number(s.id), s]));
 
   const tables: GroupTable[] = [];
@@ -170,7 +173,12 @@ async function loadTables(teamId: number): Promise<GroupTable[]> {
     const stage = stageInfo.get(Number(mine.stage_id));
     if (!stage || stage.kind === "knockout") continue;
     const lines = rows
-      .filter((r) => Number(r.stage_id) === Number(mine.stage_id) && Number(r.group_id) === Number(mine.group_id))
+      .filter(
+        (r) =>
+          Number(r.stage_id) === Number(mine.stage_id) &&
+          Number(r.group_id) === Number(mine.group_id) &&
+          !archivedInTables.has(Number(r.team_id)),
+      )
       .sort(
         (a, b) =>
           (a.rank ?? 9999) - (b.rank ?? 9999) ||
@@ -256,7 +264,8 @@ async function loadHeadToHead(
     .eq("status", "finished")
     .range(0, 999);
   if (error) throw new Error(`Failed reading matches: ${error.message}`);
-  const rows = (data ?? []) as unknown as RawMatch[];
+  const archived = await getArchivedTeamIds();
+  const rows = ((data ?? []) as unknown as RawMatch[]).filter((m) => !involvesArchivedTeam(m, archived));
   const byId = new Map(rows.map((m) => [Number(m.id), m]));
   const record = { won: 0, drawn: 0, lost: 0 };
   for (const m of rows) {
@@ -280,19 +289,21 @@ async function loadHeadToHead(
 
 /**
  * The team's position with the SAME rule as the table it links to
- * (standingsShape.rankVisible): the live table hides archived teams and closes
- * the ranks up, a past season shows every team it had.
+ * (standingsShape.rankVisible): archived teams are hidden in every season
+ * (lib/archivedTeams.ts) and the ranks close up.
  */
 async function loadGeneralStanding(
   teamId: number,
   seasonLabel: string,
-  seasonActive: boolean,
 ): Promise<{ rank: number; points: number } | null> {
   const rows = await getSeasonStandings(seasonLabel);
   if (rows.length === 0) return null;
-  let visibleQuery = supabaseAdmin.from("teams").select("id").eq("season_label", seasonLabel);
-  if (seasonActive) visibleQuery = visibleQuery.is("deleted_at", null);
-  const { data: visible, error } = await visibleQuery.range(0, 999);
+  const { data: visible, error } = await supabaseAdmin
+    .from("teams")
+    .select("id")
+    .eq("season_label", seasonLabel)
+    .is("deleted_at", null)
+    .range(0, 999);
   if (error) throw new Error(`Failed reading teams: ${error.message}`);
   const ranked = rankVisible(rows, new Set((visible ?? []).map((t) => Number(t.id))));
   const mine = ranked.find((l) => l.teamId === teamId);
@@ -338,10 +349,10 @@ const PLAYER_COLUMNS = "id, first_name, last_name, photo, deleted_at";
 
 /** null when there is no such team. */
 export async function loadTeamView(teamId: number): Promise<TeamView | null> {
-  const [teamRes, membershipRes, titlesRes, rosterRes, rawMatches, activeSeason] = await Promise.all([
+  const [teamRes, membershipRes, titlesRes, rosterRes, rawMatches] = await Promise.all([
     supabaseAdmin
       .from("teams")
-      .select("id, name, logo, colour, am, season_label")
+      .select("id, name, logo, colour, am, season_label, deleted_at")
       .eq("id", teamId)
       .maybeSingle(),
     // A team can be linked to a tournament through more than one group: one line per tournament below.
@@ -357,24 +368,28 @@ export async function loadTeamView(teamId: number): Promise<TeamView | null> {
       .eq("team_id", teamId)
       .order("player_id", { ascending: true }),
     fetchMatches(teamId),
-    getActiveSeasonCached(),
   ]);
   if (teamRes.error) throw new Error(`Failed reading teams: ${teamRes.error.message}`);
   if (membershipRes.error) throw new Error(`Failed reading tournament_teams: ${membershipRes.error.message}`);
   if (titlesRes.error) throw new Error(`Failed reading tournaments: ${titlesRes.error.message}`);
   if (rosterRes.error) throw new Error(`Failed reading player_teams: ${rosterRes.error.message}`);
-  const team = teamRes.data as TeamRow | null;
-  if (!team) return null;
+  const team = teamRes.data as (TeamRow & { deleted_at: string | null }) | null;
+  // An archived team has no public page (lib/archivedTeams.ts).
+  if (!team || team.deleted_at) return null;
 
+  // Matches against an archived team are not shown. The players' numbers
+  // still count them (owner's choice: player stats are kept as they are).
+  const archived = await getArchivedTeamIds();
   const byId = new Map(rawMatches.map((m) => [Number(m.id), m]));
-  const matches = rawMatches.map((m) => toTeamMatch(m, teamId, byId));
+  const allMatches = rawMatches.map((m) => toTeamMatch(m, teamId, byId));
+  const hiddenIds = new Set(rawMatches.filter((m) => involvesArchivedTeam(m, archived)).map((m) => Number(m.id)));
+  const matches = allMatches.filter((m) => !hiddenIds.has(m.id));
   const schedule = splitSchedule(matches, nowWallClockIso());
   const outcomes = new Map<number, Outcome>(
-    schedule.results.map((m) => [m.id, m.result!.outcome] as const),
+    splitSchedule(allMatches, nowWallClockIso()).results.map((m) => [m.id, m.result!.outcome] as const),
   );
 
   const seasonLabel = team.season_label ?? null;
-  const seasonActive = seasonLabel != null && seasonLabel === activeSeason?.label;
   const nextOpponent = schedule.next?.opponent ?? null;
   const quietly = (what: string) => (err: unknown) => {
     console.error(`[loadTeamView] ${what}:`, err);
@@ -392,7 +407,7 @@ export async function loadTeamView(teamId: number): Promise<TeamView | null> {
     loadTables(teamId),
     // The two lines below are extras: the page stands without them.
     seasonLabel
-      ? loadGeneralStanding(teamId, seasonLabel, seasonActive).catch(quietly("general standing"))
+      ? loadGeneralStanding(teamId, seasonLabel).catch(quietly("general standing"))
       : Promise.resolve(null),
     nextOpponent
       ? loadHeadToHead(teamId, nextOpponent.id).catch(quietly("head to head"))

@@ -71,6 +71,8 @@ type Props = {
     teams: Team[];
     players: Player[];
     matches: DraftMatch[];
+    /** Archived teams' stand-ins, for the id → team lookup only (tournaments/hideArchivedTeams.ts). */
+    placeholderTeams?: Team[];
     stages: Stage[];
     standings: Standing[];
     awards: Awards | null;
@@ -1348,11 +1350,13 @@ const TournamentClientV2Dark: React.FC<Props> = ({ initialData }) => {
   const { tournament, teams, players, matches, stages, standings, awards, groups } =
     initialData;
 
+  const placeholderTeams = initialData.placeholderTeams;
   const teamById = useMemo(() => {
     const m = new Map<number, Team>();
+    placeholderTeams?.forEach((t) => m.set(t.id, t));
     teams.forEach((t) => m.set(t.id, t));
     return m;
-  }, [teams]);
+  }, [teams, placeholderTeams]);
 
   const groupById = useMemo(() => {
     const m = new Map<number, Group>();

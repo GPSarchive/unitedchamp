@@ -11,6 +11,12 @@ import { cache } from "react";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getActiveScope, NO_SEASON } from "@/app/lib/seasonScope";
 import { fetchRecentNewsCount } from "@/app/lib/fetchRecentNewsCount";
+import {
+  excludeArchivedMatchesInQuery,
+  getArchivedTeamIds,
+  withoutArchivedMatches,
+  withoutArchivedTeamRows,
+} from "@/app/lib/archivedTeams";
 import { MatchRowRaw, CalendarEvent, normalizeTeam } from "@/app/lib/types";
 import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import type { Tournament } from "@/app/tournaments/useTournamentData";
@@ -72,7 +78,8 @@ export const fetchMatchesWithTeams = cache(async () => {
     all.push(...((data ?? []) as unknown as MatchRowRaw[]));
     if (!data || data.length < PAGE) break;
   }
-  return all;
+  // Archived teams are invisible publicly (lib/archivedTeams.ts).
+  return withoutArchivedMatches(all, await getArchivedTeamIds());
 });
 
 // Six most-recent tournaments, with team + match counts and signed logo URLs.
@@ -82,7 +89,7 @@ export const fetchTournaments = cache(async (): Promise<Tournament[]> => {
     .from("tournaments")
     .select(
       `id, name, slug, format, season, logo, status, winner_team_id,
-       tournament_teams(count), matches(count)`
+       tournament_teams(team_id), matches(team_a_id, team_b_id)`
     )
     .eq("season", season?.label ?? NO_SEASON)
     .order("id", { ascending: false })
@@ -93,10 +100,14 @@ export const fetchTournaments = cache(async (): Promise<Tournament[]> => {
     return [];
   }
 
+  // Counted here (not with count aggregates) so archived teams and their
+  // matches are left out (lib/archivedTeams.ts).
+  const archived = await getArchivedTeamIds();
   const withCounts = (data ?? []).map((t: any) => ({
     ...t,
-    teams_count: t.tournament_teams?.[0]?.count ?? 0,
-    matches_count: t.matches?.[0]?.count ?? 0,
+    winner_team_id: archived.has(Number(t.winner_team_id)) ? null : t.winner_team_id,
+    teams_count: withoutArchivedTeamRows(t.tournament_teams, archived).length,
+    matches_count: withoutArchivedMatches(t.matches, archived).length,
     tournament_teams: undefined,
     matches: undefined,
   }));
@@ -110,7 +121,8 @@ export const fetchVideoMatches = cache(async () => {
   const { season, tournamentIds } = await getActiveScope();
   if (!season || tournamentIds.length === 0) return [];
 
-  const { data, error } = await supabaseAdmin
+  const archived = await getArchivedTeamIds();
+  let videoQuery = supabaseAdmin
     .from("matches")
     .select(
       `
@@ -128,6 +140,8 @@ export const fetchVideoMatches = cache(async () => {
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(20);
+  videoQuery = excludeArchivedMatchesInQuery(videoQuery, archived);
+  const { data, error } = await videoQuery;
 
   if (error) {
     console.error("[home/data] fetchVideoMatches failed:", error.message);

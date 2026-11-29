@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseRouteClient } from "@/app/lib/supabase/supabaseServer";
 import { canEditContent } from "@/app/lib/supabase/apiAuth";
-import { revalidateTeamSurfaces } from "@/app/lib/revalidatePublicPages";
+import { revalidateArchivedTeamSurfaces, revalidateTeamSurfaces } from "@/app/lib/revalidatePublicPages";
 
 /* =========================
    Storage / Bucket settings
@@ -327,7 +327,8 @@ export async function DELETE(req: Request, ctx: Ctx) {
     }
     if (!data) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    revalidateTeamSurfaces(id);
+    // The team and its matches leave every public page (lib/archivedTeams.ts).
+    revalidateArchivedTeamSurfaces(id, data.season_label);
 
     return NextResponse.json({
       ok: true,
