@@ -24,6 +24,7 @@ import EditorialTeamDashboard from "@/app/home/EditorialTeamDashboard";
 import EditorialCalendar from "@/app/home/EditorialCalendar";
 import EditorialTournamentsGrid from "@/app/home/EditorialTournamentsGrid";
 import EditorialTopPlayersSection from "@/app/home/EditorialTopPlayersSection";
+import { ProfileHost } from "@/app/paiktes/ProfileHost";
 
 // ───────────────────────────────────────────────────────────────────────
 // Editorial typography stack (same as /tournaments)
@@ -149,6 +150,10 @@ export default async function Home() {
   const fontClassName = `${fraunces.variable} ${archivoBlack.variable} ${jetbrains.variable} ${figtree.variable}`;
 
   return (
+    // Clicking a player card opens the profile over the page, as on the
+    // players, team, match and tournament pages. It wraps the whole page so no
+    // section's stacking context (isolate) traps the overlay.
+    <ProfileHost>
     <div
       className={`${fontClassName} font-[var(--f-body)] min-h-screen flex flex-col overflow-x-hidden bg-zinc-950`}
     >
@@ -224,30 +229,6 @@ export default async function Home() {
         </div>
       </GridBgSection>
 
-      {/* ═══ Articles / PaperBgSection ═══ */}
-      <PaperBgSection className="py-16 sm:py-20 text-white">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeader eyebrow="Ανακοινώσεις" title="Τελευταία Νέα" align="left" />
-          <Suspense
-            fallback={
-              <div className="py-20 flex items-center justify-center">
-                <div className="w-10 h-10 rounded-full border-2 border-[#fb923c]/40 border-t-[#fb923c] animate-spin" />
-              </div>
-            }
-          >
-            <HomeArticles />
-          </Suspense>
-        </div>
-      </PaperBgSection>
-
-      {/* ═══ Videos / GridBgSection ═══ */}
-      <GridBgSection className="py-16 sm:py-20 text-white" bgColor="#08080f" baseColor="#1a1a2e">
-        <div className="container mx-auto max-w-7xl px-4">
-          <SectionHeader eyebrow="Στιγμιότυπα" title="Highlights" align="left" />
-          <HomeVideos videos={videoMatches} />
-        </div>
-      </GridBgSection>
-
       {/* ═══ Top Players / PaperBgSection ═══ */}
       <PaperBgSection className="py-16 sm:py-20 text-white">
         <div className="container mx-auto max-w-7xl px-4">
@@ -261,6 +242,30 @@ export default async function Home() {
           >
             <EditorialTopPlayersSection />
           </Suspense>
+        </div>
+      </PaperBgSection>
+
+      {/* ═══ Articles / GridBgSection ═══ */}
+      <GridBgSection className="py-16 sm:py-20 text-white" bgColor="#08080f" baseColor="#1a1a2e">
+        <div className="container mx-auto max-w-7xl px-4">
+          <SectionHeader eyebrow="Ανακοινώσεις" title="Τελευταία Νέα" align="left" />
+          <Suspense
+            fallback={
+              <div className="py-20 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full border-2 border-[#fb923c]/40 border-t-[#fb923c] animate-spin" />
+              </div>
+            }
+          >
+            <HomeArticles />
+          </Suspense>
+        </div>
+      </GridBgSection>
+
+      {/* ═══ Videos / PaperBgSection ═══ */}
+      <PaperBgSection className="py-16 sm:py-20 text-white">
+        <div className="container mx-auto max-w-7xl px-4">
+          <SectionHeader eyebrow="Στιγμιότυπα" title="Highlights" align="left" />
+          <HomeVideos videos={videoMatches} />
         </div>
       </PaperBgSection>
 
@@ -397,5 +402,6 @@ export default async function Home() {
       {/* ═══ Seasonal recap — auto-opens during August, launcher chip Jul–Sep ═══ */}
       <SeasonRecapOverlay data={seasonRecap} fontClassName={fontClassName} />
     </div>
+    </ProfileHost>
   );
 }
