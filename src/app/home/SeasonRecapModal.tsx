@@ -18,7 +18,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { Trophy, X, ScrollText } from "lucide-react";
+import { X } from "lucide-react";
+import { GiScrollUnfurled, GiTrophyCup } from "react-icons/gi";
 import { parseIsoPreserveClock } from "@/app/lib/datetime";
 import type { SeasonRecapData, RecapAward, RecapMatchRecord } from "@/app/home/seasonRecap";
 
@@ -436,7 +437,7 @@ export const SeasonRecapModal: React.FC<{
                         loading="lazy"
                       />
                     ) : (
-                      <Trophy
+                      <GiTrophyCup
                         className={`${
                           rank === 1 ? "h-12 w-12 md:h-20 md:w-20" : "h-9 w-9 md:h-14 md:w-14"
                         } text-[#F3EFE6]/30`}
@@ -516,7 +517,7 @@ export const SeasonRecapModal: React.FC<{
                       </span>
                       {h.winnerName ? (
                         <span className="inline-flex items-center gap-2 border border-[#fb923c]/40 bg-[#fb923c]/10 px-3 py-1">
-                          <Trophy className="h-3.5 w-3.5 text-[#fb923c]" />
+                          <GiTrophyCup className="h-3.5 w-3.5 text-[#fb923c]" />
                           {h.winnerLogo && (
                             <SafeImg src={h.winnerLogo} alt="" className="h-5 w-5 object-contain" loading="lazy" />
                           )}
@@ -700,7 +701,7 @@ export default function SeasonRecapOverlay({
           className="fixed bottom-5 right-5 z-[110] inline-flex items-center gap-2.5 border border-[#fb923c]/60 bg-[#0b0b14]/95 backdrop-blur px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.24em] text-[#fb923c] shadow-[0_8px_30px_rgba(0,0,0,0.6)] hover:bg-[#fb923c] hover:text-[#08080f] transition-colors"
           aria-label={`Άνοιγμα ανασκόπησης σεζόν ${data.seasonDisplay}`}
         >
-          <ScrollText className="h-3.5 w-3.5" />
+          <GiScrollUnfurled className="h-3.5 w-3.5" />
           Ανασκόπηση {data.seasonDisplay}
         </button>
       )}

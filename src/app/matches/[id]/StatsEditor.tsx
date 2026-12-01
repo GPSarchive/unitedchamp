@@ -7,6 +7,8 @@ import type { MatchPlayerStatRow, ParticipantRow } from "./queries";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useStatsDraft } from "./StatsDraftAutosave";
 import { useJerseyTags } from "./JerseyTags";
+import { AlertTriangle as IconWarn } from "lucide-react";
+import { GiSoccerBall as IconBall } from "react-icons/gi";
 
 // Define the type for the stats state
 interface PlayerStatsMap {
@@ -311,7 +313,7 @@ export default function StatsEditor({
                       className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 border border-amber-300"
                       title="Ο παίκτης βρίσκεται και στις δύο ομάδες. Επισημάνετε συμμετοχή μόνο σε ΜΙΑ ομάδα."
                     >
-                      ⚠️ Δύο Ομάδες
+                      <IconWarn aria-hidden className="mr-0.5 inline h-3 w-3 align-[-2px]" />Δύο Ομάδες
                     </span>
                   )}
 
@@ -320,7 +322,7 @@ export default function StatsEditor({
                     <div className="flex items-center gap-2 text-xs">
                       {stats?.goals ? (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-700">
-                          {stats.goals} ⚽
+                          {stats.goals} <IconBall aria-hidden className="inline h-3 w-3 align-[-2px]" />
                         </span>
                       ) : null}
                       {stats?.is_captain && (

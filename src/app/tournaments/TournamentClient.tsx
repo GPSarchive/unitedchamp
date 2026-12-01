@@ -19,6 +19,8 @@ import { PlayerStatistics } from "./components/PlayerStatistics";
 import { Trophy, Star, Shield, ChevronRight } from "lucide-react";
 import { resolvePlayerPhotoUrl } from "@/app/lib/player-images";
 import { formatMatchDate } from "@/app/lib/datetime";
+import { Users as IconGroup } from "lucide-react";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 type TournamentClientProps = {
   initialData: {
@@ -354,9 +356,9 @@ const TournamentClient: React.FC<TournamentClientProps> = ({ initialData }) => {
                             </div>
 
                             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-white/15 text-white text-sm font-medium">
-                              {stage.kind === 'league' && '👥'}
-                              {stage.kind === 'groups' && '👥'}
-                              {stage.kind === 'knockout' && '🏆'}
+                              {stage.kind === 'league' && <IconGroup aria-hidden className="h-4 w-4" />}
+                              {stage.kind === 'groups' && <IconGroup aria-hidden className="h-4 w-4" />}
+                              {stage.kind === 'knockout' && <IconTrophy aria-hidden className="h-4 w-4" />}
 
                               <span className="capitalize">{stage.kind}</span>
                             </div>

@@ -4,8 +4,17 @@ import * as React from "react";
 import { useTournamentStore } from "@/app/dashboard/tournaments/TournamentCURD/submit/tournamentStore";
 import { useEditorLayout } from "../editorLayout";
 import { applyPointAdjustmentAction } from "./actions";
+import { Send as IconSend, ShieldCheck as IconAuth, CheckCircle2 as IconOk, XCircle as IconFail } from "lucide-react";
 
 type Kind = "league" | "groups";
+
+type LogTone = "send" | "auth" | "ok" | "error";
+const LOG_ICONS = { send: IconSend, auth: IconAuth, ok: IconOk, error: IconFail } as const;
+function LogIcon({ tone }: { tone: LogTone }) {
+  const Icon = LOG_ICONS[tone];
+  const colour = tone === "error" ? "text-rose-400" : tone === "ok" ? "text-emerald-400" : "text-white/60";
+  return <Icon aria-hidden className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${colour}`} />;
+}
 
 type StandingRow = {
   stage_id: number;
@@ -47,10 +56,10 @@ function PointAdjustmentModal({
   const [reason, setReason] = React.useState<string>("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [debugLogs, setDebugLogs] = React.useState<string[]>([]);
+  const [debugLogs, setDebugLogs] = React.useState<{ text: string; tone?: LogTone }[]>([]);
 
-  const addLog = (message: string) => {
-    setDebugLogs(prev => [...prev, `[${new Date().toLocaleTimeString('el-GR')}] ${message}`]);
+  const addLog = (message: string, tone?: LogTone) => {
+    setDebugLogs(prev => [...prev, { text: `[${new Date().toLocaleTimeString('el-GR')}] ${message}`, tone }]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,13 +79,13 @@ function PointAdjustmentModal({
     }
 
     setIsSubmitting(true);
-    addLog(`📝 Αποστολή αίτησης προσαρμογής βαθμών...`);
+    addLog(`Αποστολή αίτησης προσαρμογής βαθμών...`, "send");
     addLog(`   Ομάδα: ${teamName} (ID: ${teamId})`);
     addLog(`   Στάδιο: ${stageId}, Όμιλος: ${groupId ?? 'League'}`);
     addLog(`   Προσαρμογή: ${pointsAdjustment > 0 ? '+' : ''}${pointsAdjustment} βαθμοί`);
 
     try {
-      addLog(`🔐 Έλεγχος δικαιωμάτων διαχειριστή...`);
+      addLog(`Έλεγχος δικαιωμάτων διαχειριστή...`, "auth");
 
       const result = await applyPointAdjustmentAction({
         stageId,
@@ -87,7 +96,7 @@ function PointAdjustmentModal({
       });
 
       if (result.success) {
-        addLog(`✅ Επιτυχία!`);
+        addLog(`Επιτυχία!`, "ok");
         addLog(`   Προηγούμενοι βαθμοί: ${result.previousPoints ?? 0}`);
         addLog(`   Νέοι βαθμοί: ${result.newPoints ?? 0}`);
         const adjustment = result.adjustment ?? pointsAdjustment;
@@ -101,12 +110,12 @@ function PointAdjustmentModal({
           setDebugLogs([]);
         }, 2000);
       } else {
-        addLog(`❌ Αποτυχία: ${result.error}`);
+        addLog(`Αποτυχία: ${result.error}`, "error");
         setError(result.error || "Αποτυχία εφαρμογής προσαρμογής βαθμών");
       }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Άγνωστο σφάλμα";
-      addLog(`❌ Εξαίρεση: ${errorMsg}`);
+      addLog(`Εξαίρεση: ${errorMsg}`, "error");
       setError(`Παρουσιάστηκε σφάλμα: ${errorMsg}`);
     } finally {
       setIsSubmitting(false);
@@ -177,7 +186,7 @@ function PointAdjustmentModal({
               <div className="text-xs text-blue-400 font-semibold mb-2">Αρχείο Καταγραφής:</div>
               <div className="text-xs text-white/80 font-mono space-y-1">
                 {debugLogs.map((log, idx) => (
-                  <div key={idx} className="whitespace-pre-wrap">{log}</div>
+                  <div key={idx} className="flex items-start gap-1.5 whitespace-pre-wrap">{log.tone ? <LogIcon tone={log.tone} /> : null}{log.text}</div>
                 ))}
               </div>
             </div>

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Clock, Calendar, AlertCircle } from "lucide-react";
 import type { MatchRow } from "@/app/lib/types";
 import { formatMatchDateTime, nowWallClockIso } from "@/app/lib/datetime";
+import { Calendar as IconDate, FileText as IconNote } from "lucide-react";
 
 interface PostponeDialogProps {
   match: MatchRow & {
@@ -196,7 +197,7 @@ export default function PostponeDialog({
           {/* New Date */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-white/90">
-              📅 Νέα Ημερομηνία{" "}
+              <IconDate aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Νέα Ημερομηνία{" "}
               {!isReschedule && (
                 <span className="text-white/60 text-xs">(προαιρετικό)</span>
               )}
@@ -230,7 +231,7 @@ export default function PostponeDialog({
           {!isReschedule && (
             <div className="space-y-2">
               <label className="block text-sm font-medium text-white/90">
-                📝 Λόγος Αναβολής <span className="text-white/60 text-xs">(προαιρετικό)</span>
+                <IconNote aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Λόγος Αναβολής <span className="text-white/60 text-xs">(προαιρετικό)</span>
               </label>
               <select
                 value={reasonType}

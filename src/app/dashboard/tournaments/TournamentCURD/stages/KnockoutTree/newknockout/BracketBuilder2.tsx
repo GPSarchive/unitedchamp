@@ -23,6 +23,7 @@ import type { TournamentState } from "@/app/dashboard/tournaments/TournamentCURD
 import type { DraftMatch } from "@/app/dashboard/tournaments/TournamentCURD/TournamentWizard";
 import { genKnockoutAnyN } from "@/app/dashboard/tournaments/TournamentCURD/util/functions/knockoutAnyN";
 import { expandSelectedToTwoLegs } from "@/app/dashboard/tournaments/TournamentCURD/util/functions/common";
+import { ArrowUpDown as IconUpDown } from "lucide-react";
 
 /* ============================ Types ============================ */
 type TeamsMap = Record<number | string, { name: string; logo?: string | null; seed?: number | null }>;
@@ -660,7 +661,7 @@ export default function BracketBuilder2({
               {groups.length > 0 && (
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-0 w-5 border-t-2 border-dashed border-cyan-400/60" />
-                  {groups.length} two-legged tie{groups.length === 1 ? "" : "s"} (Leg 1 ↕ Leg 2)
+                  {groups.length} two-legged tie{groups.length === 1 ? "" : "s"} (Leg 1 <IconUpDown aria-hidden className="inline h-3 w-3 align-[-2px]" /> Leg 2)
                 </span>
               )}
               <span>· drag to reposition</span>

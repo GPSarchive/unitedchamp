@@ -40,6 +40,7 @@ import {
   type TeamView,
 } from "./model";
 import { MATCH_PATH, TEAM_PATH, TOURNAMENT_PATH } from "./paths";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--team)]";
@@ -780,7 +781,7 @@ function Tournaments({ view }: { view: TeamView }) {
               {t.status && STATUS_LABEL[t.status] ? (
                 <span className="text-[13px] text-[#F3EFE6]/65">{STATUS_LABEL[t.status]}</span>
               ) : null}
-              {t.won ? <span className="text-[13px] font-bold text-[#FFE08A]">★ Κατάκτηση τίτλου</span> : null}
+              {t.won ? <span className="text-[13px] font-bold text-[#FFE08A]"><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Κατάκτηση τίτλου</span> : null}
             </Link>
           </li>
         ))}

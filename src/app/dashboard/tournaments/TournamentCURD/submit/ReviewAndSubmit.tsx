@@ -6,6 +6,7 @@ import type { TeamDraft, DraftMatch } from "../TournamentWizard";
 import { createTournamentAction } from "../actions";
 import { useTournamentStore } from "../submit/tournamentStore";
 import { loadTournamentIntoStore } from "./loadSnapshotClient";
+import { AlertTriangle as IconWarn } from "lucide-react";
 
 /* ----------------------------------------------------------------
    Helpers: kinds + names (unchanged)
@@ -407,7 +408,7 @@ export default function ReviewAndSubmit({
 
       {warningsUi.length > 0 && (
         <pre className="whitespace-pre-wrap text-amber-300 text-sm bg-amber-500/10 border border-amber-400/20 rounded-lg p-3">
-          ⚠ Warnings:
+          <IconWarn aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Warnings:
           {"\n"}
           {warningsUi.join("\n")}
         </pre>
@@ -415,7 +416,7 @@ export default function ReviewAndSubmit({
 
       {error && (
         <pre className="whitespace-pre-wrap text-rose-300 text-sm bg-rose-500/10 border border-rose-500/20 rounded-lg p-3">
-          ⚠ {error}
+          <IconWarn aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />{error}
         </pre>
       )}
 

@@ -18,6 +18,7 @@ import PointsLog, { type LogTeam } from "./PointsLog";
 import MarqueeText from "@/app/home/cards/MarqueeText";
 import { Fraunces, Archivo_Black, JetBrains_Mono, Figtree } from "next/font/google";
 import { SURFACE, layers, STRIP_TOP, CHIP, BUTTON_SHAPE_ORANGE } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography (same stack as the live page)
@@ -208,11 +209,13 @@ function TitleStars({ count, tone = GOLD }: { count: number; tone?: string }) {
   if (count <= 0) return null;
   return (
     <span
-      className="font-mono text-[13px] tracking-[0.35em]"
+      className="inline-flex items-center gap-0.5"
       style={{ color: tone }}
       title={`Τίτλοι · ${count}`}
     >
-      {"★".repeat(Math.min(count, 12))}
+      {Array.from({ length: Math.min(count, 12) }, (_, i) => (
+        <IconTrophy key={i} aria-hidden className="h-3.5 w-3.5" />
+      ))}
     </span>
   );
 }

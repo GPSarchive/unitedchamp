@@ -23,6 +23,7 @@ import MatchAdminActions from "./MatchAdminActions";
 import RefereeNoteField from "./RefereeNoteField";
 import { createSupabaseRSCClient } from "@/app/lib/supabase/supabaseServer";
 import type { Id, PlayerAssociation } from "@/app/lib/types";
+import { AlertTriangle as IconWarn } from "lucide-react";
 
 function errMsg(e: unknown) {
   if (!e) return "Unknown error";
@@ -179,7 +180,7 @@ export default async function MatchAdminSlot({
           {duplicatePlayerIds.size > 0 && (
             <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-500/10 p-4">
               <p className="font-semibold text-amber-200 text-sm">
-                ⚠️ Προσοχή: {duplicatePlayerIds.size} παίκτης/παίκτες
+                <IconWarn aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Προσοχή: {duplicatePlayerIds.size} παίκτης/παίκτες
                 βρίσκονται και στις δύο ομάδες
               </p>
               <p className="mt-1 text-xs text-amber-200/80">

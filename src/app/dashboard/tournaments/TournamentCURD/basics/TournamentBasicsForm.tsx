@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { NewTournamentPayload } from "@/app/lib/types";
 import { useTournamentStore } from "@/app/dashboard/tournaments/TournamentCURD/submit/tournamentStore";
 import { seasonLabelFromDate } from "@/app/geniki-katataxi/rules";
+import { CheckCircle2 as IconOk } from "lucide-react";
+import { XCircle as IconFail } from "lucide-react";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 type T = NewTournamentPayload["tournament"];
 
@@ -116,7 +119,8 @@ export default function TournamentBasicsForm({
   const editedSlug = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const [debugInfo, setDebugInfo] = useState<string>("");
+  const [debugInfo, setDebugState] = useState<{ text: string; tone?: "ok" | "error" } | null>(null);
+  const setDebugInfo = (text: string, tone?: "ok" | "error") => setDebugState(text ? { text, tone } : null);
 
   const dirName =
     (value.slug && value.slug.trim()) ||
@@ -182,25 +186,25 @@ export default function TournamentBasicsForm({
         
         if (!res.ok) {
           console.error("❌ Sign request failed", { status: res.status, body });
-          setDebugInfo(`❌ Sign failed (${res.status}): ${body?.error || 'unknown'}`);
+          setDebugInfo(`Sign failed (${res.status}): ${body?.error || 'unknown'}`, "error");
           setLogoPreview(DEFAULT_TOURNAMENT_LOGO);
           return;
         }
         
         if (!body?.signedUrl) {
           console.error("❌ No signedUrl in response", body);
-          setDebugInfo("❌ No signed URL received");
+          setDebugInfo("No signed URL received", "error");
           setLogoPreview(DEFAULT_TOURNAMENT_LOGO);
           return;
         }
         
         console.log("✅ Got signed URL:", body.signedUrl);
         setLogoPreview(body.signedUrl);
-        setDebugInfo(`✅ Loaded: ${resolvedKey.split('/').pop()}`);
+        setDebugInfo(`Loaded: ${resolvedKey.split('/').pop()}`, "ok");
       })
       .catch((e) => {
         console.error("❌ sign fetch error", e);
-        setDebugInfo(`❌ Fetch error: ${e.message}`);
+        setDebugInfo(`Fetch error: ${e.message}`, "error");
         setLogoPreview(DEFAULT_TOURNAMENT_LOGO);
       })
       .finally(() => console.groupEnd());
@@ -268,7 +272,7 @@ export default function TournamentBasicsForm({
       
       if (r5.ok && a5?.signedUrl) {
         setLogoPreview(a5.signedUrl);
-        setDebugInfo(`✅ Uploaded: ${path.split('/').pop()}`);
+        setDebugInfo(`Uploaded: ${path.split('/').pop()}`, "ok");
         console.log("step5 preview set immediately ✓");
       }
 
@@ -276,7 +280,7 @@ export default function TournamentBasicsForm({
 
     } catch (err) {
       console.error("[upload] error", err);
-      setDebugInfo(`❌ Upload failed: ${(err as Error).message}`);
+      setDebugInfo(`Upload failed: ${(err as Error).message}`, "error");
       alert((err as Error).message || String(err));
     } finally {
       console.groupEnd();
@@ -328,8 +332,9 @@ export default function TournamentBasicsForm({
           </div>
           {/* Debug info display */}
           {debugInfo && (
-            <div className="text-xs text-zinc-500 font-mono">
-              {debugInfo}
+            <div className="flex items-center gap-1 text-xs text-zinc-500 font-mono">
+              {debugInfo.tone === "ok" ? <IconOk aria-hidden className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> : debugInfo.tone === "error" ? <IconFail aria-hidden className="h-3.5 w-3.5 shrink-0 text-rose-400" /> : null}
+              {debugInfo.text}
             </div>
           )}
         </div>
@@ -416,7 +421,7 @@ export default function TournamentBasicsForm({
       <div className="pt-2 space-y-2">
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300/90">
-            🏆 Πρωταθλητής
+            <IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Πρωταθλητής
           </label>
           {value.winner_team_id != null && (
             <button

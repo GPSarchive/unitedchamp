@@ -19,6 +19,7 @@ const NAV = [
   { href: "/preview/tournament-builder", label: "Tournament Builder 2.0" },
   { href: "/dashboard/geniki-katataxi", label: "Γενική Κατάταξη" },
   { href: "/dashboard/protathlites", label: "Πρωταθλητές" },
+  { href: "/dashboard/xaraktiristika", label: "Χαρακτηριστικά" },
   { href: "/dashboard/seasons", label: "Σεζόν" },
   { href: "/dashboard/announcements", label: "Ανακοινώσεις" },
   { href: "/dashboard/articles", label: "Άρθρα" },

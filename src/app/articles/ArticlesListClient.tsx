@@ -18,6 +18,7 @@ import {
   CHIP,
   BUTTON_SHAPE,
 } from "@/app/lib/ui/flat";
+import { Pin as IconPin } from "lucide-react";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography (the same four faces as /tournaments)
@@ -303,7 +304,7 @@ const AnnouncementCard: React.FC<{ item: UnifiedItem }> = ({ item }) => {
           </span>
           {item.pinned && (
             <span className="text-xs px-3 py-1 rounded-full bg-white/90 text-neutral-700 font-medium">
-              📌 Pinned
+              <IconPin aria-hidden className="mr-1 inline h-3 w-3 align-[-2px]" />Pinned
             </span>
           )}
         </div>
@@ -344,7 +345,7 @@ const ArticleCard: React.FC<{ item: UnifiedItem }> = ({ item }) => {
           </span>
           {item.pinned && (
             <span className="text-xs px-3 py-1 rounded-full bg-white/90 text-neutral-700 font-medium">
-              📌 Pinned
+              <IconPin aria-hidden className="mr-1 inline h-3 w-3 align-[-2px]" />Pinned
             </span>
           )}
         </div>

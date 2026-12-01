@@ -24,6 +24,7 @@ import {
 import { giveSkin, takeSkin, updateSkinCard } from "./actions";
 import { CARD_SKINS, type CardFraming, type SkinHolder, type SkinKey } from "./skins";
 import { SKIN_CARDS } from "./skinCards";
+import { X as IconClose } from "lucide-react";
 
 export type SkinSeason = { label: string; display: string; active: boolean };
 export type SkinTeam = { id: number; name: string; logo: string | null; season: string | null; archived: boolean };
@@ -756,7 +757,7 @@ export default function ProtathlitesClient({
         >
           <span className="min-w-0 flex-1">{error}</span>
           <button type="button" onClick={() => setError(null)} aria-label="Κλείσιμο" className="text-red-200 hover:text-white">
-            ✕
+            <IconClose aria-hidden className="h-4 w-4" />
           </button>
         </div>
       )}

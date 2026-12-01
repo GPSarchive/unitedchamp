@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Fraunces, Archivo_Black, JetBrains_Mono, Figtree } from "next/font/google";
 import type { Tournament } from "@/app/tournaments/useTournamentData";
 import { SURFACE, layers, STRIP_TOP, STRIP_BOTTOM, LINE, CHIP, CHIP_ORANGE, BUTTON_SHAPE } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography
@@ -356,7 +357,7 @@ const TournamentCard: React.FC<{ t: Tournament; index: number }> = ({
                 }}
               >
                 <span className="font-[var(--f-brutal)] text-sm text-[#E8B931]">
-                  ★
+                  <IconTrophy aria-hidden className="h-4 w-4" />
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E8B931]">
                   Πρωταθλητής

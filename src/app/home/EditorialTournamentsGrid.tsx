@@ -10,6 +10,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Tournament } from "@/app/tournaments/useTournamentData";
 import { SURFACE, layers, STRIP_TOP, STRIP_BOTTOM, CHIP } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 const pad2 = (n: number | string) => String(n).padStart(2, "0");
 
@@ -134,7 +135,7 @@ const TournamentCard: React.FC<{ t: Tournament; index: number }> = ({ t, index }
                   backgroundColor: "color-mix(in srgb, #E8B931 16%, transparent)",
                 }}
               >
-                <span className="font-[var(--f-brutal)] text-sm text-[#E8B931]">★</span>
+                <IconTrophy aria-hidden className="h-3.5 w-3.5 text-[#E8B931]" />
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E8B931]">
                   Πρωταθλητής
                 </span>

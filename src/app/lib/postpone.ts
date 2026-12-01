@@ -149,16 +149,16 @@ export function buildPostponeAnnouncement(args: {
   if (mode === "reschedule") {
     title = titles.reschedule;
     body = `Ο αγώνας ${fixture}, που είχε αναβληθεί, θα διεξαχθεί **${longDate(newDateISO!)}**.\n\n`;
-    if (previousDate) body += `🗓️ **Αρχική ημερομηνία**: ${longDate(previousDate)}\n\n`;
+    if (previousDate) body += `**Αρχική ημερομηνία**: ${longDate(previousDate)}\n\n`;
   } else {
     title = titles.postpone;
     body = `Ο αγώνας ${fixture}`;
     if (previousDate) body += ` που ήταν προγραμματισμένος για **${longDate(previousDate)}**`;
     body += ` αναβλήθηκε.\n\n`;
     body += newDateISO
-      ? `📅 **Νέα ημερομηνία**: ${longDate(newDateISO)}\n\n`
-      : `📅 **Νέα ημερομηνία**: Θα ανακοινωθεί σύντομα\n\n`;
-    if (reason) body += `ℹ️ **Λόγος**: ${reason}\n\n`;
+      ? `**Νέα ημερομηνία**: ${longDate(newDateISO)}\n\n`
+      : `**Νέα ημερομηνία**: Θα ανακοινωθεί σύντομα\n\n`;
+    if (reason) body += `**Λόγος**: ${reason}\n\n`;
   }
   body += `Σας ευχαριστούμε για την κατανόησή σας.`;
 

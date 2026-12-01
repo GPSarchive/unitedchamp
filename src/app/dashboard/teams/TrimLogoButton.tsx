@@ -28,18 +28,18 @@ export default function TrimLogoButton({ teamId, hasLogo, onTrimmed }: TrimLogoB
       const body = await res.json();
 
       if (!res.ok) {
-        setResult(`❌ ${body.error || "Failed"}`);
+        setResult(`${body.error || "Failed"}`);
         return;
       }
 
       if (body.trimmed) {
-        setResult(`✅ ${body.before.width}×${body.before.height} → ${body.after.width}×${body.after.height}`);
+        setResult(`Trimmed ${body.before.width}×${body.before.height} → ${body.after.width}×${body.after.height}`);
         onTrimmed?.();
       } else {
-        setResult("✓ Already trimmed");
+        setResult("Already trimmed");
       }
     } catch (err: any) {
-      setResult(`❌ ${err.message || "Error"}`);
+      setResult(`${err.message || "Error"}`);
     } finally {
       setTrimming(false);
     }

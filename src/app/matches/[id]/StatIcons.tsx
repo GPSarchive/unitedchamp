@@ -1,15 +1,17 @@
-// Stat icons using react-icons & lucide-react
-import { FaFutbol, FaHandsHelping, FaCrown, FaMedal } from "react-icons/fa";
-import { GiSoccerBall, GiWhistle } from "react-icons/gi";
-import { MdSportsSoccer, MdEmojiEvents } from "react-icons/md";
-import { Shield, Target } from "lucide-react";
+// Stat icons using react-icons & lucide-react.
+// Assist, MVP, best goalkeeper, captain and goalkeeper were matched to the
+// player badge icons (src/app/lib/badges/badgeIcons.tsx) on 2026-11-25.
+import { GiGloves, GiGoalKeeper, GiSoccerBall, GiStarMedal } from "react-icons/gi";
+import { PiSneakerMove } from "react-icons/pi";
+import { TbHexagonLetterC } from "react-icons/tb";
+import { Target } from "lucide-react";
 
 export function GoalIcon({ className = "h-5 w-5" }: { className?: string }) {
   return <GiSoccerBall className={`${className} text-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.5)]`} />;
 }
 
 export function AssistIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return <FaHandsHelping className={`${className} text-sky-400 drop-shadow-[0_0_4px_rgba(56,189,248,0.5)]`} />;
+  return <PiSneakerMove className={`${className} text-sky-400 drop-shadow-[0_0_4px_rgba(56,189,248,0.5)]`} />;
 }
 
 export function OwnGoalIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -68,19 +70,20 @@ export function BlueCardIcon({ className = "h-5 w-5" }: { className?: string }) 
 }
 
 export function MvpIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return <MdEmojiEvents className={`${className} text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.6)]`} />;
+  return <GiStarMedal className={`${className} text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.6)]`} />;
 }
 
+/** Golden gloves (owner's pick): the award, in the site's gold. */
 export function BestGkIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return <FaMedal className={`${className} text-emerald-400 drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]`} />;
+  return <GiGloves className={`${className} text-[#D4AF37] drop-shadow-[0_0_5px_rgba(212,175,55,0.55)]`} />;
 }
 
 export function CaptainIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return <FaCrown className={`${className} text-amber-500 drop-shadow-[0_0_5px_rgba(245,158,11,0.5)]`} />;
+  return <TbHexagonLetterC className={`${className} text-amber-500 drop-shadow-[0_0_5px_rgba(245,158,11,0.5)]`} />;
 }
 
 export function GkIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return <Shield className={`${className} text-indigo-400 drop-shadow-[0_0_4px_rgba(129,140,248,0.5)]`} />;
+  return <GiGoalKeeper className={`${className} text-indigo-400 drop-shadow-[0_0_4px_rgba(129,140,248,0.5)]`} />;
 }
 
 export function PositionIcon({ className = "h-5 w-5" }: { className?: string }) {

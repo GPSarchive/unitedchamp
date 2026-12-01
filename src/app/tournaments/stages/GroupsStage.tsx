@@ -5,6 +5,7 @@ import { useStages } from "../useStages";
 import type { Stage } from "../useTournamentData";
 import { useTournamentData } from "../useTournamentData";
 import MatchCarousel from "./MatchCarousel";
+import { AlertTriangle as IconWarn } from "lucide-react";
 
 const GroupsStage: React.FC<{ stage: Stage }> = ({ stage }) => {
   const { getGroupsForStage } = useStages();
@@ -18,7 +19,7 @@ const GroupsStage: React.FC<{ stage: Stage }> = ({ stage }) => {
   if (stageIdx === undefined) {
     return (
       <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg">
-        <p className="text-red-800 dark:text-red-400 font-semibold">⚠️ Configuration Error</p>
+        <p className="text-red-800 dark:text-red-400 font-semibold"><IconWarn aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Configuration Error</p>
         <p className="text-sm text-red-600 dark:text-red-300 mt-2">
           Stage index not found in store.
         </p>

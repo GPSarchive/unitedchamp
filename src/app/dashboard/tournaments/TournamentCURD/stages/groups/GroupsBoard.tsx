@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import type { TeamDraft } from "@/app/dashboard/tournaments/TournamentCURD/TournamentWizard";
+import { X as IconClose } from "lucide-react";
 
 type AvailableTeam = { id: number; name: string; logo?: string | null };
 
@@ -103,7 +104,7 @@ export default function GroupsBoard({
                           className="px-1 py-0.5 text-xs rounded border border-rose-400/30 text-rose-300/80 hover:text-rose-200 hover:bg-rose-500/10"
                           title="Αφαίρεση από όμιλο"
                         >
-                          ✕
+                          <IconClose aria-hidden className="h-3.5 w-3.5" />
                         </button>
                       )}
                     </div>

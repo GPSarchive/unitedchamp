@@ -12,6 +12,7 @@ import { getSeasonRecap } from "@/app/lib/refreshSeasonRecap";
 import { getSeasonStandings } from "@/app/lib/refreshStandings";
 import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import { formatMatchDate } from "@/app/lib/datetime";
+import { GiTrophyCup } from "react-icons/gi";
 import {
   ArchiveShell,
   Crumbs,
@@ -23,6 +24,7 @@ import {
   pad2,
 } from "../archiveUi";
 import { SURFACE, layers, layer, STRIP_TOP, LINE } from "@/app/lib/ui/flat";
+import { Archive as IconArchived } from "lucide-react";
 
 export const revalidate = 3600;
 
@@ -283,7 +285,11 @@ export default async function SeasonHubPage({ params }: { params: Promise<{ seas
                           {h?.firstDate ? `${fmt(h.firstDate)} – ${fmt(h.lastDate)}` : t.status}
                           {h?.matches ? ` · ${h.matches} αγ.` : ""}
                         </div>
-                        {winner && <div className="mt-0.5 text-xs text-[#e8c66b]">🏆 {winner}</div>}
+                        {winner && (
+                          <div className="mt-0.5 flex items-center gap-1 text-xs text-[#e8c66b]">
+                            <GiTrophyCup aria-hidden className="h-3 w-3 shrink-0" /> {winner}
+                          </div>
+                        )}
                       </div>
                     </Link>
                   </li>
@@ -422,7 +428,7 @@ export default async function SeasonHubPage({ params }: { params: Promise<{ seas
                       <div className="h-7 w-7 border border-[#F3EFE6]/20" />
                     )}
                     <span className="min-w-0 truncate">{t.name ?? `#${t.id}`}</span>
-                    {t.deleted_at && <span className="ml-auto font-mono text-[9px] text-[#F3EFE6]/40">✕</span>}
+                    {t.deleted_at && <IconArchived role="img" aria-label="Αρχειοθετημένη ομάδα" className="ml-auto h-3 w-3 shrink-0 text-[#F3EFE6]/40" />}
                   </Link>
                 </li>
               ))}

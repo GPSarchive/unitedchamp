@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import TeamFilter from "@/components/TeamFilter";
 import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import { formatMatchDate, formatMatchTime } from "@/app/lib/datetime";
+import { Circle as IconLive } from "lucide-react";
 
 // =========================================================
 // Types
@@ -98,7 +99,7 @@ function NextMatchHero({ match }: { match: Match }) {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-sm font-bold text-orange-300 uppercase tracking-wider mb-1">
-                {isLive ? "🔴 Ζωντανά τώρα" : "Επόμενος Αγώνας"}
+                {isLive ? <><IconLive aria-hidden className="mr-1 inline h-2.5 w-2.5 fill-red-500 text-red-500" />Ζωντανά τώρα</> : "Επόμενος Αγώνας"}
               </h2>
               <p className="text-2xl md:text-3xl font-extrabold text-white">{relativeTime}</p>
             </div>

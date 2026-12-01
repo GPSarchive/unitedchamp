@@ -29,6 +29,7 @@ import type {
 import { resolvePlayerPhotoUrl } from "@/app/lib/player-images";
 import { formatMatchDate, formatMatchTime } from "@/app/lib/datetime";
 import KOBracketV2 from "./KOBracketV2";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography — distinctive editorial pairing.
@@ -290,7 +291,7 @@ const Masthead: React.FC<{
             {winner ? (
               <div className="relative rotate-[1.5deg] overflow-hidden border-2 border-[#0F0E0D] bg-[#0F0E0D] p-5 text-[#F3EFE6] shadow-[12px_12px_0_0_#E2583A]">
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-[#E8B931]">
-                  <span>★ Πρωταθλητής ★</span>
+                  <span><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Πρωταθλητής</span>
                   <span>01</span>
                 </div>
                 <div className="mt-4 flex items-center gap-4">
@@ -726,7 +727,7 @@ const AwardCard: React.FC<{
     >
       {/* top rubric */}
       <div className="flex items-center justify-between border-b-2 border-[#0F0E0D] bg-[#0F0E0D] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#F3EFE6]">
-        <span style={{ color: palette.tint }}>★ {palette.tag}</span>
+        <span style={{ color: palette.tint }}><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{palette.tag}</span>
         <span className="opacity-60">#{pad2(index + 1)}</span>
       </div>
 

@@ -113,7 +113,7 @@ export default function SeasonsView({ seasons }: { seasons: SeasonCardData[] }) 
   };
 
   const snapshotText = (r: any) =>
-    `Snapshot ${r.snapshot.seasonLabel}: ${r.snapshot.standingsRows} ομάδες, ${r.snapshot.statsRows} παίκτες, recap ${r.snapshot.recapStored ? "✓" : "—"}.`;
+    `Snapshot ${r.snapshot.seasonLabel}: ${r.snapshot.standingsRows} ομάδες, ${r.snapshot.statsRows} παίκτες, recap: ${r.snapshot.recapStored ? "ναι" : "όχι"}.`;
 
   return (
     <div className="mx-auto max-w-3xl px-3 pb-24 pt-4 sm:px-4 text-white">
