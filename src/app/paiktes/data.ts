@@ -14,6 +14,8 @@ import { aggregateTournamentBuckets, chunk, type MpsRow } from "@/app/lib/player
 import { ageFromBirthDate } from "@/app/lib/playerAge";
 import { loadDirectory, STAT_COLUMNS, toTuple, type StatColumns } from "@/app/preview/paiktes-v2/data";
 import type { DirectoryData, DirectoryTeam, StatTuple } from "@/app/preview/paiktes-v2/model";
+import { seasonBadges } from "@/app/lib/badges/catalog";
+import { loadManualBadgesSafe, PLAYER_BADGES_TAG } from "@/app/lib/badges/load";
 import { ARCHIVED_TEAM_LABEL } from "@/app/lib/archivedTeams";
 
 export type SeasonLine = {
@@ -46,6 +48,12 @@ export type DirectoryV3 = DirectoryData & {
    * during the season). Kept apart so they stay out of the team filter.
    */
   extraTeams: DirectoryTeam[];
+  /**
+   * This season's badges (keys from lib/badges/catalog.ts), keyed by player
+   * id: the automatic tiers from the season's numbers plus the hand-given
+   * ones. A player with none has no entry.
+   */
+  badges: Record<number, string[]>;
 };
 
 type BioRow = { id: number; height_cm: number | null; birth_date: string | null };
@@ -141,11 +149,12 @@ export async function loadDirectoryV3(): Promise<DirectoryV3> {
 
   const activeSeason = await getActiveSeasonCached();
   const activeLabel = activeSeason?.label ?? NO_SEASON;
-  const [seasons, bios, seasonRows, teamLines] = await Promise.all([
+  const [seasons, bios, seasonRows, teamLines, manualBadges] = await Promise.all([
     listSeasons(),
     fetchInBatches<BioRow>("player", "id", playerIds, "id, height_cm, birth_date"),
     fetchSeasonRows(playerIds),
     loadTeamLines(activeLabel),
+    loadManualBadgesSafe(activeLabel),
   ]);
   const displayBySeason = new Map(seasons.map((s) => [s.label, s.display_label] as const));
 
@@ -195,7 +204,14 @@ export async function loadDirectoryV3(): Promise<DirectoryV3> {
     extras[bio.id] = { age, heightCm, history, teams };
   }
 
-  return { ...directory, extras, extraTeams };
+  // `player.season` is the active season's row: exactly what badges count.
+  const badges: Record<number, string[]> = {};
+  for (const player of directory.players) {
+    const keys = seasonBadges(player.season, manualBadges.get(player.id));
+    if (keys.length > 0) badges[player.id] = keys;
+  }
+
+  return { ...directory, extras, extraTeams, badges };
 }
 
 /**
@@ -206,6 +222,8 @@ export async function loadDirectoryV3(): Promise<DirectoryV3> {
  */
 export const loadDirectoryV3Cached = unstable_cache(loadDirectoryV3, ["preview-paiktes-v3-directory"], {
   revalidate: 300,
+  // The badge dashboard expires it on every change, so a profile opened on
+  // another page shows a newly given badge without waiting out the 300 s.
   // Dropped when a team is archived or restored (revalidateArchivedTeamSurfaces).
-  tags: ["archived-teams"],
+  tags: [PLAYER_BADGES_TAG, "archived-teams"],
 });

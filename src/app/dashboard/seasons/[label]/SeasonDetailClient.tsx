@@ -112,7 +112,7 @@ export default function SeasonDetailClient({
       else
         setNotice({
           ok: true,
-          text: `Snapshot: ${res.snapshot.standingsRows} ομάδες, ${res.snapshot.statsRows} παίκτες, recap ${res.snapshot.recapStored ? "✓" : "—"}.`,
+          text: `Snapshot: ${res.snapshot.standingsRows} ομάδες, ${res.snapshot.statsRows} παίκτες, recap: ${res.snapshot.recapStored ? "ναι" : "όχι"}.`,
         });
       router.refresh();
     });

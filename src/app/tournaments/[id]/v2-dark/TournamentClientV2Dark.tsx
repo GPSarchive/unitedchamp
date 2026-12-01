@@ -31,6 +31,7 @@ import { formatMatchDate, formatMatchTime } from "@/app/lib/datetime";
 import KOBracketV2Dark from "./KOBracketV2Dark";
 import MobileShell from "./MobileShell";
 import { SURFACE, layers, STRIP_TOP, LINE, CHIP, BUTTON_SHAPE } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography — distinctive editorial pairing.
@@ -230,7 +231,7 @@ const ChampionPlate: React.FC<{ winner: Team }> = ({ winner }) => {
       {/* Header strip */}
       <div className={`relative flex items-center justify-between ${STRIP_TOP} px-4 py-1.5 pl-5 font-mono text-[10px] uppercase tracking-[0.3em]`}>
         <span className="flex items-center gap-1.5 font-bold text-[#E8B931]">
-          ★ Πρωταθλητής
+          <IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Πρωταθλητής
         </span>
         <span className="text-[#F3EFE6]/55">01</span>
       </div>
@@ -809,7 +810,7 @@ const AwardCard: React.FC<{
     >
       {/* top rubric */}
       <div className={`flex items-center justify-between ${STRIP_TOP} px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#F3EFE6]`}>
-        <span style={{ color: palette.tint }}>★ {palette.tag}</span>
+        <span style={{ color: palette.tint }}><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{palette.tag}</span>
         <span className="opacity-60">#{pad2(index + 1)}</span>
       </div>
 

@@ -29,6 +29,7 @@ import { resolvePlayerPhotoUrl } from "@/app/lib/player-images";
 import { formatMatchDate, formatMatchTime } from "@/app/lib/datetime";
 import KOBracketV2Dark from "./KOBracketV2Dark";
 import { SURFACE, layers, layer, STRIP_TOP, STRIP_BOTTOM, LINE, CHIP, BUTTON_SHAPE } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 // ───────────────────────────────────────────────────────────────────────
 // Shared types
@@ -648,7 +649,7 @@ const MobileChampionCard: React.FC<{ winner: Team }> = ({ winner }) => {
       />
 
       <div className={`relative flex items-center justify-between ${STRIP_TOP} px-4 py-1.5 pl-5 font-mono text-[10px] uppercase tracking-[0.3em]`}>
-        <span className="font-bold text-[#E8B931]">★ Πρωταθλητής</span>
+        <span className="font-bold text-[#E8B931]"><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Πρωταθλητής</span>
         <span className="text-[#F3EFE6]/55">01</span>
       </div>
 
@@ -1197,7 +1198,7 @@ const MobileKOStack: React.FC<{
           style={{ backgroundColor: "color-mix(in srgb, #E8B931 16%, transparent)" }}
         >
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-[#E8B931]">
-            <span className="flex items-center gap-1.5">★ Πρωταθλητής</span>
+            <span className="flex items-center gap-1.5"><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Πρωταθλητής</span>
             <span>01</span>
           </div>
           <div className="mt-3 flex items-center gap-3">
@@ -1258,7 +1259,7 @@ const MobileKOStack: React.FC<{
                 className="h-[2px] w-6"
                 style={{ background: isFinal ? "#E8B931" : "#fb923c" }}
               />
-              {isFinal ? "★ " : ""}
+              {isFinal ? <IconTrophy aria-hidden className="mr-1 inline h-3 w-3 align-[-2px]" /> : null}
               {label}
               <span className="ml-auto text-[#F3EFE6]/45">
                 {pad2(roundMatches.length)}
@@ -1761,7 +1762,7 @@ const AwardCardMobile: React.FC<{
       }}
     >
       <div className={`flex items-center justify-between ${STRIP_TOP} px-3 py-2 font-mono text-[10px] uppercase tracking-[0.3em]`}>
-        <span style={{ color: palette.tint }}>★ {palette.tag}</span>
+        <span style={{ color: palette.tint }}><IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{palette.tag}</span>
         <span className="text-[#F3EFE6]/60">#{pad2(index + 1)}</span>
       </div>
 

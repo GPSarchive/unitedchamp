@@ -87,7 +87,7 @@ export default async function TournamentsPage({
           defaultValue={selectedTid ?? ""}
           className="min-w-[16rem] px-3 py-2 rounded-lg border border-white/15 bg-zinc-900 text-white"
         >
-          <option value="">➕ Νέα διοργάνωση…</option>
+          <option value="">+ Νέα διοργάνωση…</option>
           {(tournamentsList ?? []).map((t) => {
             const created = t.created_at ? new Date(t.created_at).toLocaleString() : "—";
             return (

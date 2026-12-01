@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { CenterMark, TeamName, type ClusterItem } from './EventPillShrimp';
+import { ArrowUpDown as IconUpDown } from "lucide-react";
 
 // ===================== Accent palette (curated) =====================
 const PALETTE = [{ h: 14, s: 90, l: 55 }] as const; // orange
@@ -435,7 +436,7 @@ const MultiMatchCluster = ({ items }: MultiMatchClusterProps) => {
                           transition={{ delay: 0.3 }}
                           className="absolute top-1 right-1 text-[8px] text-white/40 font-medium uppercase tracking-wider"
                         >
-                          Σύρετε ↕
+                          Σύρετε <IconUpDown aria-hidden className="inline h-2.5 w-2.5 align-[-1px]" />
                         </motion.div>
                       )}
 

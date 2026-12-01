@@ -21,6 +21,7 @@ import type { ProfileStatLine } from "@/app/preview/paiktes-v2/data";
 import { SHIELD } from "@/app/preview/paiktes-v2/[id]/cardShared";
 import { SkinnedBigCard } from "@/app/preview/special-cards/SkinnedCards";
 import { LINK } from "@/app/preview/paiktes-v2/[id]/profileParts";
+import PlayerBadges from "@/app/lib/badges/PlayerBadges";
 import { NAME_LETTERING } from "./nameStyles";
 import type { PlayerProfile } from "./profile";
 import SeasonStats from "./SeasonStats";
@@ -786,6 +787,7 @@ export default function ProfileOverlay({
               </h2>
               {profile.former ? <FormerPlayerBadge show size="sm" className="mt-3" /> : null}
               {facts.length > 0 && <p className="mt-3 text-lg text-[#F3EFE6]/80">{facts.join(" · ")}</p>}
+              <PlayerBadges badges={profile.badges} className="mt-4" />
 
               {teams.length > 0 ? (
                 <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">

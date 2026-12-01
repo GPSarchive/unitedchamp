@@ -18,6 +18,7 @@ import {
   Redo,
 } from 'lucide-react';
 import React from 'react';
+import { Lightbulb as IconTip, ImageIcon as IconPhoto, BookOpen as IconBook } from "lucide-react";
 
 interface RichTextEditorProps {
   content: any;
@@ -217,7 +218,7 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
     <div className="space-y-3">
       {/* Help text */}
       <div className="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4">
-        <p className="font-semibold text-base text-blue-100 mb-3">💡 Πώς να χρησιμοποιήσετε τον επεξεργαστή</p>
+        <p className="font-semibold text-base text-blue-100 mb-3"><IconTip aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Πώς να χρησιμοποιήσετε τον επεξεργαστή</p>
         <div className="text-sm text-blue-100">
         <div className="grid md:grid-cols-2 gap-3 text-xs text-blue-200">
           <div className="space-y-1.5">
@@ -247,8 +248,8 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
         </div>
         <div className="mt-3 space-y-2 border-t border-blue-400/30 pt-3">
           <div className="space-y-1.5">
-            <p className="font-semibold text-white">Για Εικόνες (📷):</p>
-            <p>1. Πατήστε το κουμπί εικόνας (📷)</p>
+            <p className="font-semibold text-white">Για Εικόνες (<IconPhoto aria-hidden className="inline h-3.5 w-3.5 align-[-2px]" />):</p>
+            <p>1. Πατήστε το κουμπί εικόνας (<IconPhoto aria-hidden className="inline h-3.5 w-3.5 align-[-2px]" />)</p>
             <p>2. Επιλέξτε: <span className="font-semibold">OK</span> = ανέβασμα από υπολογιστή | <span className="font-semibold">Άκυρο</span> = εισαγωγή URL</p>
             <p>3. Η εικόνα θα εμφανιστεί αμέσως στο κείμενο!</p>
             <p className="text-blue-300 italic">• Οι εικόνες αποθηκεύονται στο Supabase Storage (φάκελος: articles/)</p>
@@ -256,7 +257,7 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
           </div>
         </div>
         <p className="mt-3 text-xs text-blue-300 border-t border-blue-400/30 pt-2">
-          <span className="font-semibold">💡 Σημείωση:</span> Τα ενεργά κουμπιά έχουν <span className="font-bold text-white">μπλε χρώμα και φωτεινό περίγραμμα</span>
+          <span className="font-semibold"><IconTip aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Σημείωση:</span> Τα ενεργά κουμπιά έχουν <span className="font-bold text-white">μπλε χρώμα και φωτεινό περίγραμμα</span>
         </p>
         </div>
       </div>
@@ -545,7 +546,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         {/* Visual Examples */}
         <details className="bg-emerald-600/10 border border-emerald-500/30 rounded-lg">
         <summary className="cursor-pointer p-3 font-semibold text-emerald-200 hover:bg-emerald-600/20 rounded-lg transition-colors">
-          📚 Παραδείγματα Μορφοποίησης (πατήστε για να δείτε)
+          <IconBook aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />Παραδείγματα Μορφοποίησης (πατήστε για να δείτε)
         </summary>
         <div className="p-4 space-y-3 text-sm text-white/90">
           <div className="space-y-2 border-b border-emerald-500/20 pb-3">

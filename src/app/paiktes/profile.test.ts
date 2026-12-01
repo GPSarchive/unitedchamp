@@ -42,6 +42,7 @@ const data: DirectoryV3 = {
     },
   },
   extraTeams: [{ id: 7, name: "Παλιά ομάδα", logo: "/old.png" }],
+  badges: { 100: ["finisher", "the-leader"] },
 };
 
 describe("profileFor", () => {
@@ -81,6 +82,11 @@ describe("profileFor", () => {
     expect(p.tournaments).toEqual([]);
     expect(p.standing?.goals.rank).toBeNull();
     expect(p.seasonLabel).toBe("2025/26");
+  });
+
+  it("carries the player's badges from the directory, none when absent", () => {
+    expect(profileFor(data, 100)!.badges).toEqual(["finisher", "the-leader"]);
+    expect(profileFor(data, 101)!.badges).toEqual([]);
   });
 });
 

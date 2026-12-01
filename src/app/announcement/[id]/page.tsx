@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { supabaseAdmin } from '@/app/lib/supabase/supabaseAdmin';
 import AnnouncementContent from '@/components/AnnouncementContent';
+import { Pin as IconPin } from "lucide-react";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -117,7 +118,7 @@ export default async function AnnouncementPage({ params }: PageProps) {
                 </span>
                 {announcement.pinned && (
                   <span className="text-xs px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 font-medium">
-                    📌 Pinned
+                    <IconPin aria-hidden className="mr-1 inline h-3 w-3 align-[-2px]" />Pinned
                   </span>
                 )}
               </div>

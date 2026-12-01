@@ -24,6 +24,8 @@ import { aggregateTournamentBuckets, type MpsRow } from "@/app/lib/playerStatsAg
 import { ageFromBirthDate } from "@/app/lib/playerAge";
 import { STAT_COLUMNS, toTuple, type StatColumns } from "@/app/preview/paiktes-v2/data";
 import type { DirectoryTeam, StatTuple } from "@/app/preview/paiktes-v2/model";
+import { seasonBadges } from "@/app/lib/badges/catalog";
+import { loadManualBadgesSafe, PLAYER_BADGES_TAG } from "@/app/lib/badges/load";
 import { loadDirectoryV3Cached, MPS_COLUMNS, type SeasonLine, type TeamLine } from "./data";
 import { focusSeason, profileFor, type PlayerProfile, type PlayerSeasonRow } from "./profile";
 import type { TableLine } from "./SeasonStats";
@@ -106,6 +108,11 @@ async function loadLooseProfile(playerId: number): Promise<PlayerProfile | null>
   const activeLabel = active?.label ?? NO_SEASON;
   const focus = focusSeason(seasonRows, activeLabel);
   const focusRow = seasonRows.find((r) => r.label === focus) ?? null;
+  // Badges are the active season's, whatever season the profile is about.
+  const badges = seasonBadges(
+    seasonRows.find((r) => r.label === activeLabel)?.stats,
+    active ? (await loadManualBadgesSafe(activeLabel, playerId)).get(playerId) : [],
+  );
 
   // The matches and teams this player's rows point at, then the tournaments
   // of both those matches and the stored tournament totals.
@@ -217,13 +224,14 @@ async function loadLooseProfile(playerId: number): Promise<PlayerProfile | null>
       .map((t) => ({ id: t.id, name: t.name ?? "" })),
     seasonLabel: displayBySeason.get(focus) ?? (focus === NO_SEASON ? null : focus),
     former: p.deleted_at != null,
+    badges,
   };
 }
 
 const loadLooseProfileCached = unstable_cache(loadLooseProfile, ["preview-player-profile-loose"], {
   revalidate: 300,
   // Dropped when a team is archived or restored (revalidateArchivedTeamSurfaces).
-  tags: ["archived-teams"],
+  tags: [PLAYER_BADGES_TAG, "archived-teams"],
 });
 
 /** The profile of any player by id; null for an unknown or dummy player. */

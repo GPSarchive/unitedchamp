@@ -1,4 +1,6 @@
 import { auditPlayerStats, type Cause, type DriftRow } from "@/app/lib/auditPlayerStats";
+import { CheckCircle2 as IconOk } from "lucide-react";
+import { XCircle as IconFail } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -146,8 +148,8 @@ export default async function AuditStatsPage() {
         }`}
       >
         {clean
-          ? "✓ No drift — all player statistics match the match stats."
-          : `✗ Drift found: ${result.totalDrifted} row${result.totalDrifted === 1 ? "" : "s"} out of sync across the three aggregate tables.`}
+          ? <><IconOk aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />No drift — all player statistics match the match stats.</>
+          : <><IconFail aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" />{`Drift found: ${result.totalDrifted} row${result.totalDrifted === 1 ? "" : "s"} out of sync across the three aggregate tables.`}</>}
       </div>
 
       {!clean && (
@@ -199,8 +201,8 @@ export default async function AuditStatsPage() {
               }`}
             >
               {t.drifted.length === 0
-                ? `✓ ${t.rowsChecked} players OK`
-                : `✗ ${t.drifted.length} of ${t.rowsChecked} drifted`}
+                ? <><IconOk aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{`${t.rowsChecked} players OK`}</>
+                : <><IconFail aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{`${t.drifted.length} of ${t.rowsChecked} drifted`}</>}
             </span>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">{t.description}</p>

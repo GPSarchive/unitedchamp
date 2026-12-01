@@ -434,7 +434,7 @@ export default function CloseSeasonSheet({
       }
       setResult({
         ok: true,
-        message: `Η σεζόν ${display} αρχειοθετήθηκε (${res.snapshot.standingsRows} ομάδες, ${res.snapshot.statsRows} παίκτες, recap ${res.snapshot.recapStored ? "✓" : "—"}). Ενεργή σεζόν: ${res.next}.`,
+        message: `Η σεζόν ${display} αρχειοθετήθηκε (${res.snapshot.standingsRows} ομάδες, ${res.snapshot.statsRows} παίκτες, recap: ${res.snapshot.recapStored ? "ναι" : "όχι"}). Ενεργή σεζόν: ${res.next}.`,
       });
       onDone(res.next);
     });
@@ -463,7 +463,7 @@ export default function CloseSeasonSheet({
                 ["Αγώνες", `${pre.info.finishedMatches}/${pre.info.matches}`],
                 ["Στατιστικά παικτών", pre.info.statsRows],
                 ["Γραμμές κατάταξης", pre.info.standingsRows],
-                ["Recap", pre.info.recapGeneratedAt ? "✓" : "—"],
+                ["Recap", pre.info.recapGeneratedAt ? <CheckCircle2 role="img" aria-label="ναι" className="h-5 w-5 text-emerald-400" /> : "—"],
               ].map(([k, v]) => (
                 <div key={String(k)} className="rounded-lg border border-white/10 bg-zinc-900 p-2">
                   <div className="text-white/50">{k}</div>

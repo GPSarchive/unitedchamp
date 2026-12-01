@@ -24,6 +24,12 @@ export type PlayerProfile = {
   seasonLabel: string | null;
   /** Archived player («πρώην»). Never set for players in the current squads. */
   former?: boolean;
+  /**
+   * The ACTIVE season's badges (keys from lib/badges/catalog.ts), in catalog
+   * order — even when the profile is about an older season. Absent = none
+   * (also how a profile cached before badges existed arrives).
+   */
+  badges?: string[];
 };
 
 /** One of a player's seasons: its storage label ("2025-2026") and totals. */
@@ -81,5 +87,6 @@ export function profileFor(data: DirectoryV3, id: number): PlayerProfile | null 
     // Only the tournaments the player has numbers in: the rest would print nothing.
     tournaments: data.tournaments.filter((t) => player.byTournament[t.id] !== undefined),
     seasonLabel: data.seasonLabel,
+    badges: data.badges[id] ?? [],
   };
 }

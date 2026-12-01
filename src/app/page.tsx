@@ -5,7 +5,8 @@ export const revalidate = 300; // ISR — regenerate every 5 minutes
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { Fraunces, Archivo_Black, JetBrains_Mono, Figtree } from "next/font/google";
-import { Trophy, Users, BarChart3 } from "lucide-react";
+import { BarChart3 } from "lucide-react";
+import { GiSoccerField, GiThreeFriends } from "react-icons/gi";
 import { loadHomeData } from "@/app/home/data";
 import { SURFACE, layers } from "@/app/lib/ui/flat";
 
@@ -282,13 +283,13 @@ export default async function Home() {
           <div className="grid md:grid-cols-3 gap-5 sm:gap-6">
             {[
               {
-                icon: Users,
+                icon: GiThreeFriends,
                 title: "Φιλόξενη Κοινότητα",
                 body:
                   "Σε καλωσορίζουμε με χαμόγελο — γνώρισε συμπαίκτες, βρες παρέες και γίνε μέλος μιας ζωντανής κοινότητας.",
               },
               {
-                icon: Trophy,
+                icon: GiSoccerField,
                 title: "Ποιοτικοί Αγώνες",
                 body:
                   "Καλοοργανωμένα παιχνίδια, δίκαιη διαιτησία και ευκαιρίες για όλους — όχι μόνο για τους «πρωταθλητές».",

@@ -8,7 +8,8 @@
  */
 
 import { useState, useMemo, useEffect } from "react";
-import { ChevronLeft, ChevronRight, ChevronsDown, ChevronsUp, X, MapPin, Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsDown, ChevronsUp, X, MapPin } from "lucide-react";
+import { GiTrophyCup } from "react-icons/gi";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -383,7 +384,7 @@ function ModalMatchRow({ match, isHighlighted }: { match: Match; isHighlighted: 
                   className="h-3.5 w-3.5 object-contain"
                 />
               ) : (
-                <Trophy className="h-3 w-3" />
+                <GiTrophyCup className="h-3 w-3" />
               )}
               <span className="text-[#F3EFE6]/80 truncate max-w-[180px]">
                 {match.tournament_name}

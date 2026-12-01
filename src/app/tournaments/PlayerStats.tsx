@@ -4,6 +4,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { resolvePlayerPhotoUrl } from "@/app/lib/player-images";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 
 type PlayerStatsProps = {
   player: {
@@ -66,11 +67,11 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ player }) => {
           <div className="text-xs text-gray-400">Blue Cards</div>
         </div>
         <div className="text-center">
-          <div className="text-3xl font-bold">{mvp > 0 ? "🏆" : "No"}</div>
+          <div className="text-3xl font-bold">{mvp > 0 ? <IconTrophy role="img" aria-label="Ναι" className="mx-auto h-8 w-8" /> : "No"}</div>
           <div className="text-xs text-gray-400">MVP</div>
         </div>
         <div className="text-center">
-          <div className="text-3xl font-bold">{bestGoalkeeper > 0 ? "🏆" : "No"}</div>
+          <div className="text-3xl font-bold">{bestGoalkeeper > 0 ? <IconTrophy role="img" aria-label="Ναι" className="mx-auto h-8 w-8" /> : "No"}</div>
           <div className="text-xs text-gray-400">Best GK</div>
         </div>
         <div className="text-center">

@@ -10,7 +10,8 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronRight, Trophy, MapPin } from "lucide-react";
+import { ChevronRight, MapPin } from "lucide-react";
+import { GiTrophyCup } from "react-icons/gi";
 import TeamFilter from "@/components/TeamFilter";
 import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import { wallClockDate, formatMatchTime } from "@/app/lib/datetime";
@@ -234,7 +235,7 @@ function NextMatchHero({ match }: { match: Match }) {
                     className="h-4 w-4 object-contain"
                   />
                 ) : (
-                  <Trophy className="h-3.5 w-3.5" />
+                  <GiTrophyCup className="h-3.5 w-3.5" />
                 )}
                 <span className="text-[#F3EFE6]">{match.tournament_name}</span>
               </span>

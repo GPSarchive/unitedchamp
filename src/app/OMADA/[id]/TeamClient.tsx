@@ -23,15 +23,15 @@ import {
   wallClockDate,
 } from "@/app/lib/datetime";
 import { resolvePlayerPhotoUrl } from "@/app/lib/player-images";
-import {
-  FaUser,
-  FaFutbol,
-  FaHandsHelping,
-  FaRunning,
-  FaTrophy,
-  FaShieldAlt,
-} from "react-icons/fa";
+import { FaFutbol } from "react-icons/fa";
+// Matched to the player badge icons (src/app/lib/badges/badgeIcons.tsx), 2026-11-25.
+import { GiGloves, GiStarMedal } from "react-icons/gi";
+import { MdStadium } from "react-icons/md";
+import { PiSneakerMove } from "react-icons/pi";
+import { TbShirtSport } from "react-icons/tb";
 import { SURFACE, layers, layer, CHIP, CHIP_ORANGE, BUTTON_SHAPE, LINE } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
+import { GiSoccerBall as IconBall } from "react-icons/gi";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography
@@ -305,7 +305,7 @@ const Masthead: React.FC<{
               </div>
               {lastWin && (
                 <div className="mt-4 flex items-center gap-2 border-t border-[#F3EFE6]/15 pt-3 font-mono text-[10px] uppercase tracking-[0.22em] md:mt-5">
-                  <span className="shrink-0 text-[#E8B931]">★ Τελευταίος τίτλος</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[#E8B931]"><IconTrophy aria-hidden className="h-3 w-3" />Τελευταίος τίτλος</span>
                   <span className="flex-1 truncate text-right font-[var(--f-display)] text-sm italic font-semibold text-[#F3EFE6]">
                     {lastWin.name}
                     {lastWin.season ? ` · ${lastWin.season}` : ""}
@@ -411,7 +411,7 @@ const HonoursSection: React.FC<{ wins: TournamentWin[] }> = ({ wins }) => {
               }}
             >
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-[#E8B931]">
-                <span>★ Πρωταθλητής</span>
+                <span className="inline-flex items-center gap-1"><IconTrophy aria-hidden className="h-3 w-3" />Πρωταθλητής</span>
                 <span>#{pad2(i + 1)}</span>
               </div>
               <h3 className="mt-4 font-[var(--f-display)] text-xl sm:text-2xl font-black italic leading-tight text-[#F3EFE6]">
@@ -513,7 +513,7 @@ const ParticipationsSection: React.FC<{
                   </div>
                   {won && (
                     <span className="shrink-0 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#E8B931]">
-                      ★ Νικητής
+                      <IconTrophy aria-hidden className="h-3 w-3" />Νικητής
                     </span>
                   )}
                   <span className="shrink-0 font-mono text-[10px] text-[#F3EFE6]/40 group-hover:text-[#fb923c] transition-colors">
@@ -729,7 +729,7 @@ const PlayerCard: React.FC<{
                 color: accent,
               }}
             >
-              <FaUser className="h-3 w-3" />
+              <TbShirtSport className="h-3 w-3" />
               {player.position}
             </div>
           )}
@@ -743,7 +743,7 @@ const PlayerCard: React.FC<{
                   color: "#E8B931",
                 }}
               >
-                ★ ΣΚΟΡΕΡ
+                <IconBall aria-hidden className="mr-1 inline h-2.5 w-2.5 align-[-2px]" />ΣΚΟΡΕΡ
               </span>
             )}
             {isMvp && (
@@ -816,7 +816,7 @@ const PlayerCard: React.FC<{
           <StatBlock
             label="Αγώνες"
             value={player.stats.matches}
-            icon={<FaRunning className="h-3.5 w-3.5" />}
+            icon={<MdStadium className="h-3.5 w-3.5" />}
           />
           <StatBlock
             label="Γκολ"
@@ -827,7 +827,7 @@ const PlayerCard: React.FC<{
           <StatBlock
             label="Ασίστ"
             value={player.stats.assists}
-            icon={<FaHandsHelping className="h-3.5 w-3.5" />}
+            icon={<PiSneakerMove className="h-3.5 w-3.5" />}
           />
         </div>
 
@@ -837,14 +837,14 @@ const PlayerCard: React.FC<{
             label="MVP"
             value={player.stats.mvp}
             color="#E8B931"
-            icon={<FaTrophy className="h-3.5 w-3.5" />}
+            icon={<GiStarMedal className="h-3.5 w-3.5" />}
             active={player.stats.mvp > 0}
           />
           <HonourBlock
             label="Καλύτερος ΤΦ"
             value={player.stats.best_gk}
-            color="#60a5fa"
-            icon={<FaShieldAlt className="h-3.5 w-3.5" />}
+            color="#D4AF37"
+            icon={<GiGloves className="h-3.5 w-3.5" />}
             active={player.stats.best_gk > 0}
           />
         </div>

@@ -11,6 +11,9 @@ import { motion } from "framer-motion";
 import type { DraftMatch, Stage, Team } from "@/app/tournaments/useTournamentData";
 import { formatMatchDate } from "@/app/lib/datetime";
 import { SURFACE, layers, layer, STRIP_TOP, STRIP_BOTTOM, LINE, CHIP, BUTTON_SHAPE } from "@/app/lib/ui/flat";
+import { GiTrophyCup as IconTrophy } from "react-icons/gi";
+import { TbTournament as IconBracket } from "react-icons/tb";
+import { ChevronRight as IconAdvance } from "lucide-react";
 
 // Palette aliases — dark edition (matches site: zinc-950 family + orange-400 accent)
 const INK = "#F3EFE6";             // primary foreground (ivory on dark)
@@ -131,7 +134,7 @@ const MatchNode: React.FC<{
           className="font-mono text-[10px] font-bold uppercase tracking-[0.22em]"
           style={{ color: isLeg2 ? accent : node.isFinal ? SAFFRON : accent }}
         >
-          {legTag ? legTag : `${node.isFinal ? "★ " : ""}${node.label}`}
+          {legTag ? legTag : <>{node.isFinal ? <IconTrophy aria-hidden className="mr-1 inline h-3 w-3 align-[-2px]" /> : null}{node.label}</>}
         </span>
         {isFinished ? (
           <span
@@ -204,7 +207,7 @@ const MatchNode: React.FC<{
               </span>
             ) : isFinished && match.winner_team_id ? (
               <span className="font-bold" style={{ color: accent }}>
-                ▶
+                <IconAdvance aria-hidden className="inline h-3 w-3" />
               </span>
             ) : null}
           </>
@@ -220,7 +223,7 @@ const MatchNode: React.FC<{
             )}
             {isFinished && match.winner_team_id && (
               <span className="font-bold" style={{ color: accent }}>
-                ▶ ΝΙΚΗΤΗΣ
+                <IconAdvance aria-hidden className="mr-0.5 inline h-3 w-3 align-[-2px]" />ΝΙΚΗΤΗΣ
               </span>
             )}
           </>
@@ -698,7 +701,7 @@ const KOBracketV2: React.FC<{
             className="font-mono text-[10px] font-bold uppercase tracking-[0.3em]"
             style={{ color: SAFFRON }}
           >
-            ★ Δέντρο Νοκ Άουτ
+            <IconBracket aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Δέντρο Νοκ Άουτ
           </span>
         </div>
         <div className="flex flex-1 items-center justify-between px-4 py-3">
@@ -809,7 +812,7 @@ const KOBracketV2: React.FC<{
                       className="font-[var(--f-brutal)] text-base leading-none"
                       style={{ color: SAFFRON }}
                     >
-                      ★
+                      <IconTrophy aria-hidden className="h-4 w-4" />
                     </span>
                   )}
                 </div>
@@ -1051,7 +1054,7 @@ const KOBracketV2: React.FC<{
                       className="font-mono text-[10px] font-bold uppercase tracking-[0.25em]"
                       style={{ color: SAFFRON }}
                     >
-                      ★ Πρωταθλητής
+                      <IconTrophy aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Πρωταθλητής
                     </span>
                     <span className="font-[var(--f-display)] text-sm font-black italic">
                       {winner.name}
