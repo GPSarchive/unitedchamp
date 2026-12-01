@@ -14,7 +14,7 @@ export default async function TournamentsPage() {
     const activeSeason = await getActiveSeasonCached();
     const { data: tournamentsData, error: tournamentsError } = await supabaseAdmin
       .from('tournaments')
-      .select('id, name, slug, format, season, logo, status, winner_team_id, winner_team:teams!winner_team_id(name)')
+      .select('id, name, slug, format, season, logo, status, winner_team_id, winner_team:teams!winner_team_id(name, deleted_at)')
       .eq('season', activeSeason?.label ?? NO_SEASON)
       .order('id', { ascending: true });
 
@@ -23,9 +23,11 @@ export default async function TournamentsPage() {
     }
 
     // 2) Map winner team name from join
+    //    An archived winner is never printed (lib/archivedTeams.ts).
     const mapped = tournamentsData.map((t: any) => ({
       ...t,
-      winner_team_name: t.winner_team?.name ?? null,
+      winner_team_id: t.winner_team?.deleted_at ? null : t.winner_team_id,
+      winner_team_name: t.winner_team?.deleted_at ? null : (t.winner_team?.name ?? null),
       winner_team: undefined,
     })) as Tournament[];
 

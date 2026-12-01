@@ -1,6 +1,7 @@
 // app/api/teams/[id]/restore/route.ts
 import { NextResponse } from "next/server";
 import { createSupabaseRouteClient } from "@/app/lib/supabase/supabaseServer";
+import { revalidateArchivedTeamSurfaces } from "@/app/lib/revalidatePublicPages";
 
 const BUCKET = "GPSarchive's Project";
 type Ctx = { params: Promise<{ id: string }> };
@@ -89,7 +90,7 @@ export async function POST(req: Request, ctx: Ctx) {
       .update({ deleted_at: null })
       .eq("id", id)
       .not("deleted_at", "is", null) // only restore if currently deleted
-      .select("id, name, logo, created_at, deleted_at")
+      .select("id, name, logo, created_at, deleted_at, season_label")
       .maybeSingle();
 
     if (error) {
@@ -97,6 +98,9 @@ export async function POST(req: Request, ctx: Ctx) {
       return NextResponse.json({ error: "Restore failed" }, { status: 400 });
     }
     if (!data) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    // The team and its matches come back on every public page (lib/archivedTeams.ts).
+    revalidateArchivedTeamSurfaces(id, data.season_label);
 
     return NextResponse.json({
       ok: true,

@@ -163,7 +163,7 @@ function DayCell({
       onClick={isClickable ? onClick : undefined}
       disabled={!isClickable}
       className={`
-        group relative flex flex-col items-stretch p-1.5 md:p-2 text-left
+        group relative flex min-w-0 flex-col items-stretch p-1.5 md:p-2 text-left
         min-h-[72px] md:min-h-[120px]
         border border-[#F3EFE6]/10
         transition-all duration-200
@@ -199,16 +199,21 @@ function DayCell({
       {/* Match pairs — up to 3 per cell. Logos scale up when fewer pairs. */}
       {hasMatches && day.isCurrentMonth && (() => {
         const count = visibleMatches.length;
-        // bigger logos when there are fewer pairs — fills the cell
-        const logoBox =
-          count === 1
-            ? "h-9 w-9 md:h-14 md:w-14"
-            : count === 2
-            ? "h-7 w-7 md:h-11 md:w-11"
-            : "h-6 w-6 md:h-9 md:w-9";
+        // Bigger logos when there are fewer pairs, but never wider than the
+        // cell (a phone cell is only ~40px inside). A lone match on a phone
+        // stacks its two logos, so they can stay a readable size; everywhere
+        // else each logo takes half the row and shrinks to fit, capped at its
+        // size for the pair count.
+        const lone = count === 1;
+        const rowDir = lone ? "flex-col md:flex-row" : "flex-row";
+        const logoBox = lone
+          ? "w-7 shrink-0 md:w-auto md:min-w-0 md:flex-1 md:max-w-14"
+          : count === 2
+          ? "min-w-0 flex-1 max-w-7 md:max-w-11"
+          : "min-w-0 flex-1 max-w-6 md:max-w-9";
         const imgSizes =
           count === 1
-            ? "(max-width: 768px) 36px, 56px"
+            ? "(max-width: 768px) 28px, 56px"
             : count === 2
             ? "(max-width: 768px) 28px, 44px"
             : "(max-width: 768px) 24px, 36px";
@@ -220,17 +225,17 @@ function DayCell({
             : "gap-[2px] md:gap-[3px]";
 
         return (
-          <div className="my-auto flex flex-col items-center justify-center gap-[3px] md:gap-1.5 pt-1">
+          <div className="my-auto flex w-full min-w-0 flex-col items-center justify-center gap-[3px] md:gap-1.5 pt-1">
             {visibleMatches.map((m, i) => {
               const [logoA, logoB] = m.logos ?? [null, null];
               const isLive = m.status === "live";
               return (
                 <div
                   key={m.id ?? i}
-                  className={`flex items-center ${rowGap} ${isLive ? "outline outline-1 outline-[#fb923c]/60" : ""}`}
+                  className={`flex ${rowDir} w-full min-w-0 items-center justify-center ${rowGap} ${isLive ? "outline outline-1 outline-[#fb923c]/60" : ""}`}
                 >
                   {logoA && (
-                    <div className={`relative ${logoBox} bg-[#13131d] border border-[#F3EFE6]/15 overflow-hidden`}>
+                    <div className={`relative aspect-square ${logoBox} bg-[#13131d] border border-[#F3EFE6]/15 overflow-hidden`}>
                       <Image
                         src={logoA}
                         alt=""
@@ -241,7 +246,7 @@ function DayCell({
                     </div>
                   )}
                   {logoB && (
-                    <div className={`relative ${logoBox} bg-[#13131d] border border-[#F3EFE6]/15 overflow-hidden`}>
+                    <div className={`relative aspect-square ${logoBox} bg-[#13131d] border border-[#F3EFE6]/15 overflow-hidden`}>
                       <Image
                         src={logoB}
                         alt=""

@@ -162,7 +162,7 @@ export default async function StagesPage({ params }: { params: Promise<{ id: str
         const own = tablesOf.get(stage.id) ?? null;
         return own ? { stage, state, tables: own, bracket: null } : null;
       }
-      const bracket = buildBracket(base.matches.filter((m) => m.stageId === stage.id));
+      const bracket = buildBracket(base.bracketMatches.filter((m) => m.stageId === stage.id));
       return bracket || live ? { stage, state, tables: null, bracket } : null;
     })
     .filter((b): b is Block => b !== null);
@@ -215,7 +215,7 @@ export default async function StagesPage({ params }: { params: Promise<{ id: str
         <Beside
           id="latest"
           title="Τελευταία αποτελέσματα"
-          matches={lists.results.slice(0, BESIDE)}
+          matches={lists.results.filter((m) => m.date).slice(0, BESIDE)}
           empty="Δεν έχει παιχτεί ακόμα αγώνας."
           ctx={ctx}
         />

@@ -12,6 +12,7 @@
 //
 // A stage of one round only has nothing to narrow to: there every tie is drawn
 // with a line to the ring of the team that went through.
+import type { ComponentProps } from "react";
 import Link from "next/link";
 import { formatMatchDate, formatMatchTime } from "@/app/lib/datetime";
 import { STRIP_TOP, SURFACE, layer } from "@/app/lib/ui/flat";
@@ -124,12 +125,16 @@ function TieCard({
     tie.pens ? { goals: tie.pens[side], won: tie.pens[side] > tie.pens[other(side)] } : null;
   const top = [label, pending(tie)].filter(Boolean).join(", ");
   const strip = `${LABEL} hidden truncate px-2.5 py-1.5 text-[#F3EFE6]/70 @[11rem]:block`;
+  // A tie with an archived team (placeholder, negative id) has no match page
+  // to open (lib/archivedTeams.ts): the card is drawn, not linked.
+  const archivedTie = (tie.a?.id ?? 0) < 0 || (tie.b?.id ?? 0) < 0;
+  const Card = archivedTie ? StaticCard : Link;
   return (
-    <Link
+    <Card
       href={`${MATCH_PATH}/${tie.matchId}`}
       // A narrow tie shows crests only: the pointer still gets the two names.
       title={tie.a || tie.b ? `${tie.a?.name ?? "Αναμένεται"} – ${tie.b?.name ?? "Αναμένεται"}` : undefined}
-      className={`block overflow-hidden ${SURFACE} transition-colors hover:bg-[#171724] ${FOCUS}`}
+      className={`block overflow-hidden ${SURFACE} ${archivedTie ? "" : `transition-colors hover:bg-[#171724] ${FOCUS}`}`}
       style={{ boxShadow: layer(champion ? SAFFRON : "#fb923c") }}
     >
       {top ? <span className={`${strip} ${STRIP_TOP}`}>{top}</span> : null}
@@ -148,8 +153,13 @@ function TieCard({
         won={tie.winner === "b"}
         lost={tie.winner === "a"}
       />
-    </Link>
+    </Card>
   );
+}
+
+/** TieCard's element when there is nowhere to link to. */
+function StaticCard({ href: _href, ...rest }: ComponentProps<"div"> & { href: string }) {
+  return <div {...rest} />;
 }
 
 /**

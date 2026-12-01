@@ -13,6 +13,8 @@ export function generateStaticParams() {
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getSeasonStatusCached } from "@/app/lib/seasonScope";
 import { loadTournamentIntoStore } from "@/app/tournaments/loadTournamentIntoStore";
+import { hideArchivedTeams } from "@/app/tournaments/hideArchivedTeams";
+import { getArchivedTeamIds } from "@/app/lib/archivedTeams";
 import { signSingleTournamentLogo } from "@/app/tournaments/signTournamentLogos";
 import TournamentClientV2 from "./TournamentClientV2";
 import { notFound, redirect } from "next/navigation";
@@ -27,9 +29,10 @@ export default async function TournamentV2Page(
     notFound();
   }
 
-  let data: Awaited<ReturnType<typeof loadTournamentIntoStore>>;
+  let data: ReturnType<typeof hideArchivedTeams>;
   try {
-    data = await loadTournamentIntoStore(tournamentId, supabaseAdmin);
+    // Archived teams are invisible publicly (lib/archivedTeams.ts).
+    data = hideArchivedTeams(await loadTournamentIntoStore(tournamentId, supabaseAdmin), await getArchivedTeamIds());
   } catch (error) {
     console.error("Error loading tournament data:", error);
     return (

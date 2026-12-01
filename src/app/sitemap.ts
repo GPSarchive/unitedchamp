@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { supabaseAdmin } from '@/app/lib/supabase/supabaseAdmin'
+import { getArchivedTeamIds, withoutArchivedMatches } from '@/app/lib/archivedTeams'
 
 export const revalidate = 3600 // regenerate every hour
 
@@ -22,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tournaments, teams, matches, announcements, articles, seasons] = await Promise.all([
     supabaseAdmin.from('tournaments').select('id, season, updated_at'),
     supabaseAdmin.from('teams').select('id, season_label, created_at').is('deleted_at', null),
-    supabaseAdmin.from('matches').select('id, updated_at'),
+    supabaseAdmin.from('matches').select('id, updated_at, team_a_id, team_b_id'),
     supabaseAdmin
       .from('announcements')
       .select('id, updated_at')
@@ -74,7 +75,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
-  for (const m of matches.data ?? []) {
+  // Archived teams' matches have no public page (lib/archivedTeams.ts).
+  for (const m of withoutArchivedMatches(matches.data, await getArchivedTeamIds())) {
     dynamicRoutes.push({
       url: `${BASE}/matches/${m.id}`,
       lastModified: m.updated_at ? new Date(m.updated_at) : undefined,

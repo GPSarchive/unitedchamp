@@ -14,6 +14,7 @@ import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { fetchAllRows, fetchInBatches } from "@/app/lib/supabasePaging";
 import { getActiveSeasonCached } from "@/app/lib/seasonScope";
 import { getSeasonByLabel } from "@/app/lib/seasons";
+import { ARCHIVED_TEAM_LABEL, getArchivedTeamIds } from "@/app/lib/archivedTeams";
 import { STAT_COLUMNS, toTuple, type StatColumns } from "../../paiktes-v2/data";
 import {
   advancersOf,
@@ -52,7 +53,13 @@ export type Base = {
   teams: TTeam[];
   /** Which table each team was entered in. */
   entries: { stageId: number; groupId: number | null; teamId: number }[];
+  /** Every match anyone may see: none with an archived team (lib/archivedTeams.ts). */
   matches: TMatch[];
+  /** What the knockout trees are drawn from: `matches` plus the knockout
+   *  matches of archived teams, whose side is a placeholder team (negative id,
+   *  «Διαγραμμένη ομάδα», no logo) so the tree keeps its shape. Only for
+   *  buildBracket; lists, counts and the ticker read `matches`. */
+  bracketMatches: TMatch[];
 };
 
 const MATCH_COLUMNS =
@@ -141,18 +148,33 @@ export const loadBase = cache(async (id: number): Promise<Base | null> => {
           .in("stage_id", stageIds)
           .order("ordering", { ascending: true })
       : Promise.resolve({ data: [] as { id: number; stage_id: number; name: string | null }[], error: null }),
-    fetchInBatches<{ id: number; name: string | null; logo: string | null }>(
+    fetchInBatches<{ id: number; name: string | null; logo: string | null; deleted_at: string | null }>(
       "teams",
       "id",
       [...teamIds],
-      "id, name, logo",
+      "id, name, logo, deleted_at",
     ),
   ]);
   if (groupsRes.error) throw new Error(`Failed reading tournament_groups: ${groupsRes.error.message}`);
 
+  // Archived teams are invisible publicly (lib/archivedTeams.ts). In a
+  // knockout tree, where a slot cannot just disappear, an archived team stands
+  // as a placeholder: negative id (so path-following and winner marks still
+  // line up, and no link can lead to it), the label, no logo.
+  const archived = new Set(teamRows.filter((t) => t.deleted_at).map((t) => Number(t.id)));
   const teamById = new Map<number, TTeam>(
-    teamRows.map((t) => [Number(t.id), { id: Number(t.id), name: t.name ?? "", logo: t.logo ?? null }]),
+    teamRows
+      .filter((t) => !archived.has(Number(t.id)))
+      .map((t) => [Number(t.id), { id: Number(t.id), name: t.name ?? "", logo: t.logo ?? null }]),
   );
+  const placeholderOf = (teamId: number): TTeam => ({ id: -teamId, name: ARCHIVED_TEAM_LABEL, logo: null });
+  const teamOrPlaceholder = (raw: number | null): TTeam | null => {
+    if (raw == null) return null;
+    const teamId = Number(raw);
+    return archived.has(teamId) ? placeholderOf(teamId) : (teamById.get(teamId) ?? null);
+  };
+  const idOrPlaceholder = (raw: number | null) =>
+    raw == null ? null : archived.has(Number(raw)) ? -Number(raw) : Number(raw);
 
   const stages: TStage[] = rawStages.map((s) => ({
     id: Number(s.id),
@@ -165,7 +187,7 @@ export const loadBase = cache(async (id: number): Promise<Base | null> => {
   }));
   const kindOf = new Map(stages.map((s) => [s.id, s.kind]));
 
-  const matches: TMatch[] = live.map((m) => {
+  const allMatches: TMatch[] = live.map((m) => {
     const finished = m.status === "finished";
     const source = (round: number | null, pos: number | null, outcome: string | null) =>
       round != null && pos != null ? { round, pos, loser: outcome === "L" } : null;
@@ -178,14 +200,14 @@ export const loadBase = cache(async (id: number): Promise<Base | null> => {
       bracketPos: m.bracket_pos ?? null,
       date: m.match_date ?? null,
       status: finished ? "finished" : m.status === "postponed" ? "postponed" : "scheduled",
-      a: m.team_a_id != null ? (teamById.get(Number(m.team_a_id)) ?? null) : null,
-      b: m.team_b_id != null ? (teamById.get(Number(m.team_b_id)) ?? null) : null,
+      a: teamOrPlaceholder(m.team_a_id),
+      b: teamOrPlaceholder(m.team_b_id),
       score:
         finished && m.team_a_score != null && m.team_b_score != null
           ? { a: m.team_a_score, b: m.team_b_score }
           : null,
       pens: m.penalty_a != null && m.penalty_b != null ? { a: m.penalty_a, b: m.penalty_b } : null,
-      winnerTeamId: m.winner_team_id != null ? Number(m.winner_team_id) : null,
+      winnerTeamId: idOrPlaceholder(m.winner_team_id),
       leg: m.leg ?? null,
       leg1Id: m.tie_leg1_match_id != null ? Number(m.tie_leg1_match_id) : null,
       ko: Boolean(m.is_ko) || m.leg != null || (m.stage_id != null && kindOf.get(Number(m.stage_id)) === "knockout"),
@@ -196,9 +218,14 @@ export const loadBase = cache(async (id: number): Promise<Base | null> => {
     };
   });
 
+  const touchesArchived = (m: TMatch) => (m.a?.id ?? 0) < 0 || (m.b?.id ?? 0) < 0;
+  const matches = allMatches.filter((m) => !touchesArchived(m));
+  const bracketMatches = allMatches.filter((m) => !touchesArchived(m) || m.ko);
+  const visibleEntries = entries.filter((e) => !archived.has(e.teamId));
+
   // The tournament's teams: the ones entered in it, and any other its matches name.
   const teams = [...teamById.values()]
-    .filter((t) => entries.some((e) => e.teamId === t.id) || matches.some((m) => m.a?.id === t.id || m.b?.id === t.id))
+    .filter((t) => visibleEntries.some((e) => e.teamId === t.id) || matches.some((m) => m.a?.id === t.id || m.b?.id === t.id))
     .sort((a, b) => a.name.localeCompare(b.name, "el"));
 
   return {
@@ -217,8 +244,9 @@ export const loadBase = cache(async (id: number): Promise<Base | null> => {
     winner: tournament.winner_team_id != null ? (teamById.get(Number(tournament.winner_team_id)) ?? null) : null,
     stages,
     teams,
-    entries,
+    entries: visibleEntries,
     matches,
+    bracketMatches,
   };
 });
 
@@ -262,7 +290,10 @@ export const loadTables = cache(async (id: number): Promise<StageTables[]> => {
     )
     .range(0, 1999);
   if (error) throw new Error(`Failed reading stage_standings: ${error.message}`);
-  const stored = (data ?? []) as StandingRow[];
+  // An archived team's row is left out; the others keep their numbers as
+  // stored (lib/archivedTeams.ts).
+  const archived = await getArchivedTeamIds();
+  const stored = ((data ?? []) as StandingRow[]).filter((r) => !archived.has(Number(r.team_id)));
   const teamById = new Map(base.teams.map((t) => [t.id, t]));
   const team = (teamId: number): TTeam => teamById.get(teamId) ?? { id: teamId, name: "—", logo: null };
 

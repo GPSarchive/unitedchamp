@@ -35,7 +35,8 @@ export default async function SeasonStandingsPage({ params }: { params: Promise<
 
   const [rows, teamsRes] = await Promise.all([
     getSeasonStandings(label),
-    supabaseAdmin.from("teams").select("id, name, logo").eq("season_label", label),
+    // Archived teams are hidden here too and the ranks close up (lib/archivedTeams.ts).
+    supabaseAdmin.from("teams").select("id, name, logo").eq("season_label", label).is("deleted_at", null),
   ]);
   if (teamsRes.error) throw new Error(`[seasons/katataxi] teams: ${teamsRes.error.message}`);
 

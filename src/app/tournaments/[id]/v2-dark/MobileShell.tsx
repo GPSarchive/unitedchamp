@@ -37,6 +37,8 @@ import { GiTrophyCup as IconTrophy } from "react-icons/gi";
 type Data = {
   tournament: Tournament;
   teams: Team[];
+  /** Archived teams' stand-ins, for the id → team lookup only (tournaments/hideArchivedTeams.ts). */
+  placeholderTeams?: Team[];
   players: Player[];
   matches: DraftMatch[];
   stages: Stage[];
@@ -91,11 +93,13 @@ export default function MobileShell({ data }: { data: Data }) {
     groups,
   } = data;
 
+  const placeholderTeams = data.placeholderTeams;
   const teamById = useMemo(() => {
     const m = new Map<number, Team>();
+    placeholderTeams?.forEach((t) => m.set(t.id, t));
     teams.forEach((t) => m.set(t.id, t));
     return m;
-  }, [teams]);
+  }, [teams, placeholderTeams]);
 
   const groupById = useMemo(() => {
     const m = new Map<number, Group>();
@@ -915,7 +919,7 @@ const MobileStageSection: React.FC<{
   const fixtures = useMemo(
     () =>
       stageMatches
-        .filter((m) => m.status === "scheduled")
+        .filter((m) => m.status === "scheduled" && !!m.match_date)
         .sort((a, b) =>
           (a.match_date ?? "").localeCompare(b.match_date ?? "")
         ),
@@ -924,7 +928,7 @@ const MobileStageSection: React.FC<{
   const results = useMemo(
     () =>
       stageMatches
-        .filter((m) => m.status === "finished")
+        .filter((m) => m.status === "finished" && !!m.match_date)
         .sort((a, b) =>
           (b.match_date ?? "").localeCompare(a.match_date ?? "")
         ),

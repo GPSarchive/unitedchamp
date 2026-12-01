@@ -9,6 +9,8 @@ import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 import { getSeasonByLabel } from "@/app/lib/seasons";
 import { getSeasonRecap } from "@/app/lib/refreshSeasonRecap";
+import { hideArchivedInRecap } from "@/app/home/seasonRecap";
+import { rankVisible } from "@/app/geniki-katataxi/standingsShape";
 import { getSeasonStandings } from "@/app/lib/refreshStandings";
 import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import { formatMatchDate } from "@/app/lib/datetime";
@@ -65,14 +67,18 @@ async function leaders(label: string, key: "goals" | "assists" | "mvp_count" | "
     .select(
       `player_id, matches, goals, assists, mvp_count, best_gk_count,
        player:player_id(id, first_name, last_name, photo, deleted_at),
-       team:primary_team_id(id, name, logo)`,
+       team:primary_team_id(id, name, logo, deleted_at)`,
     )
     .eq("season_label", label)
     .gt(key, 0)
     .order(key, { ascending: false })
     .order("matches", { ascending: true })
     .limit(8);
-  return ((data ?? []) as unknown as LeaderRow[]).filter((r) => !r.player?.deleted_at).slice(0, 5);
+  return ((data ?? []) as unknown as LeaderRow[])
+    .filter((r) => !r.player?.deleted_at)
+    .slice(0, 5)
+    // An archived team is never printed next to a player (lib/archivedTeams.ts).
+    .map((r) => ((r.team as { deleted_at?: string | null } | null)?.deleted_at ? { ...r, team: null } : r));
 }
 
 const fmt = (iso: string | null | undefined) =>
@@ -86,10 +92,11 @@ export default async function SeasonHubPage({ params }: { params: Promise<{ seas
   const isActive = season.status === "active";
   const base = `/seasons/${encodeURIComponent(label)}`;
 
-  const [recapRow, standings, teamsRes, toursRes, scorers, assisters, mvps, gks] = await Promise.all([
+  const [recapRow, storedStandings, teamsRes, toursRes, scorers, assisters, mvps, gks] = await Promise.all([
     getSeasonRecap(label),
     getSeasonStandings(label),
-    supabaseAdmin.from("teams").select("id, name, logo, deleted_at").eq("season_label", label).order("name"),
+    // Archived teams are invisible publicly (lib/archivedTeams.ts).
+    supabaseAdmin.from("teams").select("id, name, logo, deleted_at").eq("season_label", label).is("deleted_at", null).order("name"),
     supabaseAdmin
       .from("tournaments")
       .select("id, name, logo, status, winner_team_id")
@@ -101,11 +108,17 @@ export default async function SeasonHubPage({ params }: { params: Promise<{ seas
     leaders(label, "best_gk_count"),
   ]);
 
-  const recap = recapRow?.payload ?? null;
+  const recap = recapRow?.payload ? await hideArchivedInRecap(recapRow.payload) : null;
   const teams = ((teamsRes.data ?? []) as { id: number; name: string | null; logo: string | null; deleted_at: string | null }[]).map(
     (t) => ({ ...t, logoUrl: t.logo ? resolveImageUrl(t.logo, ImageType.TEAM) : null }),
   );
   const teamById = new Map(teams.map((t) => [t.id, t]));
+  // The stored table without archived teams, ranks closed up — the same rule
+  // as /seasons/[season]/katataxi (standingsShape.rankVisible).
+  const standings = rankVisible(storedStandings, new Set(teams.map((t) => t.id))).map((line) => ({
+    ...storedStandings.find((r) => r.team_id === line.teamId)!,
+    rank: line.rank,
+  }));
   const tournaments = (toursRes.data ?? []) as { id: number; name: string | null; logo: string | null; status: string; winner_team_id: number | null }[];
   const honourByTid = new Map((recap?.honours ?? []).map((h) => [h.tournamentId, h]));
 
@@ -266,7 +279,10 @@ export default async function SeasonHubPage({ params }: { params: Promise<{ seas
               {tournaments.map((t) => {
                 const h = honourByTid.get(t.id);
                 const logo = h?.logo ?? (t.logo ? resolveImageUrl(t.logo, ImageType.TOURNAMENT) : null);
-                const winner = h?.winnerName ?? (t.winner_team_id ? teamById.get(t.winner_team_id)?.name : null);
+                // teamById holds visible teams only, so an archived winner is not named.
+                const winner = t.winner_team_id
+                  ? (teamById.get(t.winner_team_id)?.name ?? null)
+                  : (h?.winnerName ?? null);
                 return (
                   <li key={t.id}>
                     <Link

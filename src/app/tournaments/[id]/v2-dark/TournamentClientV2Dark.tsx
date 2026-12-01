@@ -72,6 +72,8 @@ type Props = {
     teams: Team[];
     players: Player[];
     matches: DraftMatch[];
+    /** Archived teams' stand-ins, for the id → team lookup only (tournaments/hideArchivedTeams.ts). */
+    placeholderTeams?: Team[];
     stages: Stage[];
     standings: Standing[];
     awards: Awards | null;
@@ -1096,10 +1098,10 @@ const StageBlock: React.FC<{
     (m) => m.stageIdx === index || (m as any).stage_id === stage.id
   );
   const fixtures = stageMatches
-    .filter((m) => m.status === "scheduled")
+    .filter((m) => m.status === "scheduled" && !!m.match_date)
     .sort((a, b) => (a.match_date ?? "").localeCompare(b.match_date ?? ""));
   const results = stageMatches
-    .filter((m) => m.status === "finished")
+    .filter((m) => m.status === "finished" && !!m.match_date)
     .sort((a, b) => (b.match_date ?? "").localeCompare(a.match_date ?? ""));
 
   const stageStandings = standings.filter((s) => s.stage_id === stage.id);
@@ -1267,7 +1269,7 @@ const FixtureTicker: React.FC<{
   const upcoming = useMemo(
     () =>
       matches
-        .filter((m) => m.status === "scheduled")
+        .filter((m) => m.status === "scheduled" && !!m.match_date)
         .sort((a, b) => (a.match_date ?? "").localeCompare(b.match_date ?? ""))
         .slice(0, 10),
     [matches]
@@ -1349,11 +1351,13 @@ const TournamentClientV2Dark: React.FC<Props> = ({ initialData }) => {
   const { tournament, teams, players, matches, stages, standings, awards, groups } =
     initialData;
 
+  const placeholderTeams = initialData.placeholderTeams;
   const teamById = useMemo(() => {
     const m = new Map<number, Team>();
+    placeholderTeams?.forEach((t) => m.set(t.id, t));
     teams.forEach((t) => m.set(t.id, t));
     return m;
-  }, [teams]);
+  }, [teams, placeholderTeams]);
 
   const groupById = useMemo(() => {
     const m = new Map<number, Group>();

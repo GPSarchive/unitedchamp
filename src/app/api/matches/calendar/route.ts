@@ -3,6 +3,7 @@
 // Used by Calendar.tsx when navigating to a month outside the initial SSR window.
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
+import { excludeArchivedMatchesInQuery, getArchivedTeamIds } from "@/app/lib/archivedTeams";
 
 const MAX_PER_PAGE = 200;
 
@@ -25,7 +26,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid after/before params" }, { status: 400 });
   }
 
-  const { data, error } = await supabaseAdmin
+  const archived = await getArchivedTeamIds();
+  let query = supabaseAdmin
     .from("matches")
     .select(
       `id, match_date, status, team_a_score, team_b_score,
@@ -38,6 +40,9 @@ export async function GET(req: NextRequest) {
     .order("match_date", { ascending: true })
     .order("id",         { ascending: true })
     .limit(MAX_PER_PAGE);
+  // Archived teams are invisible publicly (lib/archivedTeams.ts).
+  query = excludeArchivedMatchesInQuery(query, archived);
+  const { data, error } = await query;
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

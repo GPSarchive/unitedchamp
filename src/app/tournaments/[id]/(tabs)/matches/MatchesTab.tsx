@@ -42,7 +42,11 @@ export default function MatchesTab({ base }: { base: Base }) {
 
   const trees = withMatches
     .filter((s) => s.kind === "knockout")
-    .map((s) => ({ stage: stages[stageIndex.get(s.id)!], bracket: buildBracket(listed.filter((m) => m.stageId === s.id)) }))
+    .map((s) => ({
+      stage: stages[stageIndex.get(s.id)!],
+      // Trees keep archived teams' ties, as «Διαγραμμένη ομάδα» (lib/archivedTeams.ts).
+      bracket: buildBracket(base.bracketMatches.filter((m) => m.stageId === s.id && m.status !== "postponed")),
+    }))
     .filter((t) => t.bracket !== null);
 
   return (
