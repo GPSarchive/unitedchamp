@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
   const now = new Date();
 
-  // Default: 60 days back → 90 days forward (same window as SSR)
+  // Default: 60 days back → 90 days forward
   const defaultStart = new Date(now);
   defaultStart.setDate(now.getDate() - 60);
   const defaultEnd = new Date(now);

@@ -24,7 +24,7 @@ Conventions: paths are relative to `src/`. ISR / SSR hints appear in the **Cache
 
 | URL | File | Cache | Notes |
 |---|---|---|---|
-| `/` | [app/page.tsx](../../src/app/page.tsx) | `revalidate: 300` | UltraChamp editorial home. Fetches matches (-60d / +90d window), tournaments (limit 6), recent news count, video matches. Hero carousel + dashboard + calendar + articles + videos + top players + tournaments CTA + testimonials. **All four data fetchers are duplicated in `preview/home-c/page.tsx`** — flag as cleanup. |
+| `/` | [app/page.tsx](../../src/app/page.tsx) | `revalidate: 300` | UltraChamp editorial home. Fetches matches (from -60d onwards, no limit ahead), tournaments (limit 6), recent news count, video matches. Hero carousel + dashboard + calendar + articles + videos + top players + tournaments CTA + testimonials. **All four data fetchers are duplicated in `preview/home-c/page.tsx`** — flag as cleanup. |
 | `/home` | [app/home/page.tsx](../../src/app/home/page.tsx) | static | Redirect → `/`. |
 | `/hometest` | [app/hometest/page.tsx](../../src/app/hometest/page.tsx) | — | Older home variant: fetches single user + matches with verbose logging via `withConsoleTiming`. **Looks like dead/abandoned scaffolding** — flag as candidate dead end. |
 | `/hometest/home` | [app/hometest/home/page.tsx](../../src/app/hometest/home/page.tsx) | static | Redirect → `/`. |
