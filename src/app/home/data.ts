@@ -33,7 +33,9 @@ import {
 // Fetchers
 // ──────────────────────────────────────────────────────────────────────
 
-// Matches in a window from 60 days ago to 90 days ahead, with team + tournament joins.
+// Matches from 60 days ago onwards, with team + tournament joins. Only the past
+// is cut off (so the page does not carry every old match); there is no limit
+// ahead, so a fixture shows as soon as it gets a date, however far away.
 // Wrapped in `cache()` so multiple callers in the same request share one query.
 //
 // Paginated: PostgREST caps every response at ~1000 rows, and with ascending
@@ -44,11 +46,8 @@ export const fetchMatchesWithTeams = cache(async () => {
   const { season, tournamentIds } = await getActiveScope();
   if (!season || tournamentIds.length === 0) return [] as MatchRowRaw[];
 
-  const now = new Date();
-  const windowStart = new Date(now);
-  windowStart.setDate(now.getDate() - 60);
-  const windowEnd = new Date(now);
-  windowEnd.setDate(now.getDate() + 90);
+  const windowStart = new Date();
+  windowStart.setDate(windowStart.getDate() - 60);
 
   const PAGE = 1000;
   const all: MatchRowRaw[] = [];
@@ -66,7 +65,6 @@ export const fetchMatchesWithTeams = cache(async () => {
       )
       .in("tournament_id", tournamentIds)
       .gte("match_date", windowStart.toISOString())
-      .lte("match_date", windowEnd.toISOString())
       .order("match_date", { ascending: true })
       .order("id", { ascending: true })
       .range(fromIdx, fromIdx + PAGE - 1);

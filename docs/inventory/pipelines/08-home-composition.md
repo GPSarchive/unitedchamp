@@ -15,7 +15,7 @@
 
 | Function | Source | Notes |
 |---|---|---|
-| `fetchMatchesWithTeams()` | `matches` table, joins `teams`, `tournaments` | Window: -60d to +90d |
+| `fetchMatchesWithTeams()` | `matches` table, joins `teams`, `tournaments` | From -60d onwards, no limit ahead |
 | `fetchTournaments()` | `tournaments` + counts | Limit 6, signed logos |
 | `fetchRecentNewsCount()` | `announcements` + `articles` | Last 2 days, `react.cache()` |
 | `fetchVideoMatches()` | `matches.video_url IS NOT NULL` | Limit 20 |
