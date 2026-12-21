@@ -34,10 +34,10 @@ Conventions: paths are relative to `src/`. ISR / SSR hints appear in the **Cache
 
 | URL | File | Cache | Notes |
 |---|---|---|---|
-| `/articles` | [app/articles/page.tsx](../../src/app/articles/page.tsx) | RCC | Client component. Fetches `/api/articles-public`, merges with announcements, extracts first image from TipTap JSON. Filter all / articles / announcements. |
-| `/article/[slug]` | [app/article/[slug]/page.tsx](../../src/app/article/[slug]/page.tsx) | RSC | Reads via `createSupabaseRSCClient` (RLS-aware). Drafts gated behind admin role. Renders TipTap JSON → HTML server-side. Sibling components: `RelatedArticles`, `ArticleNavigation`. |
+| `/articles` | [app/articles/page.tsx](../../src/app/articles/page.tsx) | `revalidate: 60` | Published articles + announcements showing now, merged on the server (`loadNews.ts`); `ArticlesListClient` only filters all / articles / announcements. |
+| `/article/[slug]` | [app/article/[slug]/page.tsx](../../src/app/article/[slug]/page.tsx) | `revalidate: 300` | Published only, same page for everyone. Requests with a session cookie are rewritten by the proxy to `./staff` (per request; editors can preview drafts) — see `lib/staffVariant.ts`. Both draw `ArticleView` (TipTap JSON → HTML server-side). |
 | `/anakoinoseis` (announcements) | [app/anakoinoseis/page.tsx](../../src/app/anakoinoseis/page.tsx) | static | Redirect → `/articles`. Legacy URL kept for backlinks. |
-| `/announcement/[id]` | [app/announcement/[id]/page.tsx](../../src/app/announcement/[id]/page.tsx) | RSC | Numeric ID; gated to `status = 'published'`. Renders `AnnouncementContent` (markdown/html/plain). |
+| `/announcement/[id]` | [app/announcement/[id]/page.tsx](../../src/app/announcement/[id]/page.tsx) | `revalidate: 300` | Numeric ID; gated to `status = 'published'`. Renders `AnnouncementContent` (markdown/html/plain); the server's HTML comes from `lib/announcementHtml.ts`. |
 
 ### Teams, players, tournaments, matches
 
@@ -51,7 +51,7 @@ Conventions: paths are relative to `src/`. ISR / SSR hints appear in the **Cache
 | `/tournaments/[id]/v2` | [app/tournaments/[id]/v2/page.tsx](../../src/app/tournaments/[id]/v2/page.tsx) | RSC | Same loader, light theme (`TournamentClientV2`). |
 | `/tournaments/[id]/v2-dark` | [app/tournaments/[id]/v2-dark/page.tsx](../../src/app/tournaments/[id]/v2-dark/page.tsx) | RSC | Same loader, dark theme (`TournamentClientV2Dark`). The canonical `/tournaments/[id]` now points here. |
 | `/matches` | [app/matches/page.tsx](../../src/app/matches/page.tsx) | `revalidate: 60` | Fetches tournament list for filter dropdown, renders `MatchesExplorer`. |
-| `/matches/[id]` | [app/matches/[id]/page.tsx](../../src/app/matches/[id]/page.tsx) | `revalidate: 0` | Detailed match page with stats editor (admin), video form (admin), events timeline, rosters, standings. Admin role unlocks `MatchAdminActions`. Search param `?video=` to show video. |
+| `/matches/[id]` | [app/matches/[id]/page.tsx](../../src/app/matches/[id]/page.tsx) | `revalidate: 60` | Public match page, same for everyone. Requests with a session cookie are rewritten by the proxy to `./staff` (per request), which adds the stats editor, postpone and video tools for admins/editors — see `lib/staffVariant.ts`. |
 | `/standings` | [app/standings/page.tsx](../../src/app/standings/page.tsx) | `revalidate: 60` | Global standings using `teams.season_score`. Optional `?season=` query (display-only, no filtering). Hardcoded prize table for places 1–3. |
 
 ### Auth flow

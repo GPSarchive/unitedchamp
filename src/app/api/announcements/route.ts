@@ -1,8 +1,8 @@
 // app/api/announcements/route.ts
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { createSupabaseRouteClient } from "@/app/lib/supabase/supabaseServer";
 import { canEditContent } from "@/app/lib/supabase/apiAuth";
+import { revalidateAnnouncementSurfaces } from "@/app/lib/revalidatePublicPages";
 import { supabaseAdmin } from "@/app/lib/supabase/supabaseAdmin";
 
 // ---- same-origin guard (copy of matches) ----
@@ -122,7 +122,7 @@ export async function POST(req: Request) {
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    revalidatePath("/"); // home + navbar news sections render this content
+    revalidateAnnouncementSurfaces();
     return NextResponse.json({ data }, { status: 201 });
   } catch (e: any) {
     const msg = String(e?.message ?? "");

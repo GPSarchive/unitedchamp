@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { supabaseAdmin } from '@/app/lib/supabase/supabaseAdmin';
 import AnnouncementContent from '@/components/AnnouncementContent';
@@ -7,87 +8,57 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-// Rendered per request, as before (it used to be dynamic implicitly, through
-// the cookie-bound client).
-export const dynamic = 'force-dynamic';
+// ISR, the same page for every visitor. Edits drop the cached pages through
+// revalidateAnnouncementSurfaces() (lib/revalidatePublicPages.ts).
+export const revalidate = 300;
+
+// Without it a dynamic segment is rendered on every request, `revalidate` or not.
+export function generateStaticParams() {
+  return [];
+}
 
 // Read with the service role: the anon key has no table access
 // (migrations/lock-anon-reads.sql), so the status = 'published' filter below
 // is what keeps drafts private — do not remove it.
-async function getAnnouncement(id: string) {
-  try {
-    // Convert string ID to number
-    const numericId = Number(id);
-    if (!Number.isFinite(numericId) || numericId <= 0) {
-      console.log(`Invalid announcement ID: ${id}`);
-      return null;
-    }
+//
+// null = no such announcement (404). A failed read throws instead: the page is
+// cached, and the last good copy must stay up rather than a stored 404.
+const getAnnouncement = cache(async (id: string) => {
+  if (!/^\d{1,9}$/.test(id) || Number(id) === 0) return null;
 
-    const { data, error } = await supabaseAdmin
-      .from('announcements')
-      .select('*')
-      .eq('id', numericId)
-      .eq('status', 'published')
-      .maybeSingle();
+  const { data, error } = await supabaseAdmin
+    .from('announcements')
+    .select('*')
+    .eq('id', Number(id))
+    .eq('status', 'published')
+    .maybeSingle();
 
-    if (error) {
-      console.error(`Error fetching announcement ${numericId}:`, error);
-      return null;
-    }
-
-    if (!data) {
-      console.log(`No announcement found with ID ${numericId}`);
-      return null;
-    }
-
-    return data;
-  } catch (err) {
-    console.error('Unexpected error in getAnnouncement:', err);
-    return null;
-  }
-}
-
+  if (error) throw new Error(`Failed reading announcement ${id}: ${error.message}`);
+  return data;
+});
 
 export async function generateMetadata({ params }: PageProps) {
-  try {
-    const { id } = await params;
-    const announcement = await getAnnouncement(id);
+  const announcement = await getAnnouncement((await params).id);
+  if (!announcement) return { title: 'Announcement Not Found' };
 
-    if (!announcement) {
-      return {
-        title: 'Announcement Not Found',
-      };
-    }
-
-    return {
-      title: announcement.title ?? 'Announcement',
-      description: (announcement.body ?? '').substring(0, 160),
-    };
-  } catch (error) {
-    console.error('Error generating announcement metadata:', error);
-    return {
-      title: 'Announcement',
-    };
-  }
+  return {
+    title: announcement.title ?? 'Announcement',
+    description: (announcement.body ?? '').substring(0, 160),
+  };
 }
 
 export default async function AnnouncementPage({ params }: PageProps) {
-  try {
-    const { id } = await params;
-    const announcement = await getAnnouncement(id);
+  const announcement = await getAnnouncement((await params).id);
+  if (!announcement) notFound();
 
-    if (!announcement) {
-      notFound();
-    }
-
-    const displayDate = announcement.start_at || announcement.created_at;
-    const formattedDate = displayDate
-      ? new Date(displayDate).toLocaleDateString('el-GR', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })
-      : null;
+  const displayDate = announcement.start_at || announcement.created_at;
+  const formattedDate = displayDate
+    ? new Date(displayDate).toLocaleDateString('el-GR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : null;
 
   return (
     <div className="min-h-screen bg-white">
@@ -159,8 +130,4 @@ export default async function AnnouncementPage({ params }: PageProps) {
       </article>
     </div>
   );
-  } catch (error) {
-    console.error('Error rendering announcement:', error);
-    notFound();
-  }
 }

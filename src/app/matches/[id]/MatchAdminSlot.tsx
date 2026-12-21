@@ -1,5 +1,5 @@
 // The staff's part of the match page: postpone / new date, the stats editor
-// with its «Save all» form, and the match video. Rendered by page.tsx only for
+// with its «Save all» form, and the match video. Rendered by staff/page.tsx only for
 // admins and editors (canEditContent), under the public content.
 //
 // Moved here unchanged from the previous match page (the one built on

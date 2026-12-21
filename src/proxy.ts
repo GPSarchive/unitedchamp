@@ -13,6 +13,7 @@ import {
 import { AUDIT_HEADERS, AUDIT_HEADER_NAMES } from '@/app/lib/audit/headers'
 import { editorMayOpen } from '@/app/lib/dashboardAccess'
 import { SEARCH_ENGINE_BOT_RE, SOCIAL_BOT_RE } from '@/app/lib/botAgents'
+import { staffVariantPath } from '@/app/lib/staffVariant'
 
 const REPORT_ONLY = process.env.CSP_REPORT_ONLY === '1'
 
@@ -499,10 +500,16 @@ export async function proxy(req: NextRequest) {
     }
   }
 
+  // Match and article pages are cached for visitors; anyone with a session
+  // cookie gets the per-request twin instead (lib/staffVariant.ts).
+  const staffPath = staffVariantPath(path, req.cookies.getAll().map((c) => c.name))
+  const staffUrl = req.nextUrl.clone()
+  if (staffPath) staffUrl.pathname = staffPath
+
   const res = withCookies(
-    NextResponse.next({
-      request: { headers: reqHeaders },
-    })
+    staffPath
+      ? NextResponse.rewrite(staffUrl, { request: { headers: reqHeaders } })
+      : NextResponse.next({ request: { headers: reqHeaders } })
   )
 
   // Add rate limit headers to successful responses

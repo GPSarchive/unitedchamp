@@ -1,7 +1,13 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
+import { announcementServerHtml } from '@/app/lib/announcementHtml';
+
+const noSubscription = () => () => {};
+/** False on the server and while hydrating (both must draw the same), then true. */
+const useInBrowser = () => useSyncExternalStore(noSubscription, () => true, () => false);
 
 interface AnnouncementContentProps {
   body: string | null;
@@ -9,6 +15,8 @@ interface AnnouncementContentProps {
 }
 
 export default function AnnouncementContent({ body, format }: AnnouncementContentProps) {
+  const inBrowser = useInBrowser();
+
   // Handle null/undefined body
   const safeBody = body ?? '';
 
@@ -18,7 +26,10 @@ export default function AnnouncementContent({ body, format }: AnnouncementConten
   // Generate HTML based on format
   let contentHTML = '';
 
-  if (safeFormat === 'html') {
+  if (!inBrowser && safeFormat !== 'plain') {
+    // DOMPurify needs a DOM: the server renders a safe version of its own.
+    contentHTML = announcementServerHtml(safeBody, safeFormat);
+  } else if (safeFormat === 'html') {
     contentHTML = DOMPurify.sanitize(safeBody, {
       ALLOWED_TAGS: [
         'p', 'br', 'strong', 'em', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
