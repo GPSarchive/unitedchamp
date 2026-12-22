@@ -75,6 +75,7 @@ export function revalidateSeasonSurfaces(...labels: string[]) {
   // older /v2 and /v2-dark pages: the "layout" form of the [id] segment drops
   // every cached page under it, tabs and variants alike.
   revalidatePath("/tournaments/[id]", "layout");
+  revalidateAllMatchPages();
   // Archive routes: the touched hubs, plus every nested archive page (they
   // read the stored snapshot that a re-snapshot just rewrote).
   for (const label of labels) revalidatePath(`/seasons/${encodeURIComponent(label)}`);
@@ -85,6 +86,16 @@ export function revalidateSeasonSurfaces(...labels: string[]) {
   ]) {
     revalidatePath(p, "page");
   }
+}
+
+/**
+ * Every cached match page. A match page also prints things that belong to other
+ * rows: both teams' names, the tournament, the score of a tie's first leg, the
+ * players' season numbers. So one edit can change several of them, and they are
+ * dropped together; each is rebuilt on its next visit.
+ */
+function revalidateAllMatchPages() {
+  revalidatePath("/matches/[id]", "page");
 }
 
 /**
@@ -100,6 +111,8 @@ export function revalidateTournamentSurfaces(tournamentId: number | string) {
   revalidatePath(`/tournaments/${tournamentId}/teams`);
   revalidatePath(`/tournaments/${tournamentId}/v2`);
   revalidatePath(`/tournaments/${tournamentId}/v2-dark`);
+  // Tournament saves and progression also edit matches (teams, dates).
+  revalidateAllMatchPages();
 }
 
 /** unstable_cache tag on loaders that print team names (players directory,
@@ -116,7 +129,6 @@ export function revalidateArchivedTeamSurfaces(teamId: number | string, seasonLa
   revalidateSeasonSurfaces(...(seasonLabel ? [seasonLabel] : []));
   revalidateTag(ARCHIVED_TEAMS_TAG, "max");
   revalidatePath(`/OMADA/${teamId}`);
-  revalidatePath("/matches/[id]", "page");
 }
 
 /** Surfaces that render player aggregate stats (leaderboards, home top players). */
@@ -131,5 +143,23 @@ export function revalidateTeamSurfaces(teamId: number | string) {
   revalidatePath(`/OMADA/${teamId}`);
   revalidatePath("/OMADES");
   revalidatePath("/");
+  revalidateAllMatchPages();
   revalidateStandingsSurfaces();
+}
+
+/**
+ * An article was created, edited, (un)published or deleted. All article pages
+ * go together: each links to its neighbours and to recent articles.
+ */
+export function revalidateArticleSurfaces() {
+  revalidatePath("/"); // home + navbar news sections
+  revalidatePath("/articles");
+  revalidatePath("/article/[slug]", "page");
+}
+
+/** An announcement was created, edited or deleted. */
+export function revalidateAnnouncementSurfaces() {
+  revalidatePath("/"); // home + navbar news sections
+  revalidatePath("/articles");
+  revalidatePath("/announcement/[id]", "page");
 }

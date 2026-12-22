@@ -564,7 +564,7 @@ export default function MatchPage({
   view: MatchView;
   /**
    * The staff's tools (stats editor, postpone, video), drawn under the public
-   * content. Passed only for admins and editors (see page.tsx).
+   * content. Passed only for admins and editors (see staff/page.tsx).
    */
   adminSlot?: React.ReactNode;
 }) {

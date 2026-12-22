@@ -6,6 +6,11 @@ export function parseId(s: string | undefined | null) {
   return Number.isInteger(n) && n > 0 ? (n as any) : null;
 }
 
+/** The [id] of a match URL: plain digits that fit the column, else null (404). */
+export function parseMatchParam(raw: string): number | null {
+  return /^\d{1,9}$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
+}
+
 /** Accepts a YouTube id or full URL and returns the video id */
 export function extractYouTubeId(input: string | null | undefined): string | null {
   if (!input) return null;

@@ -8,7 +8,7 @@ import {
   planPostpone,
   postponeAnnouncementTitles,
 } from "@/app/lib/postpone";
-import { revalidateMatchSurfaces } from "@/app/lib/revalidatePublicPages";
+import { revalidateAnnouncementSurfaces, revalidateMatchSurfaces } from "@/app/lib/revalidatePublicPages";
 import { refreshActiveSeasonStandings } from "@/app/lib/refreshStandings";
 
 /* =======================
@@ -274,6 +274,7 @@ export async function POST(
       team_a_id: current.team_a_id,
       team_b_id: current.team_b_id,
     });
+    revalidateAnnouncementSurfaces(); // the notice created (and those retired) above
 
     return NextResponse.json({
       ok: true,

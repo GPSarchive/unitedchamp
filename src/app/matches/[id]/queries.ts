@@ -65,9 +65,13 @@ export async function fetchMatch(id: Id) {
       ].join(",")
     )
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
-  if (error || !data) return null;
+  // The public match page is cached: a failed read must throw (the last good
+  // page stays up) and never pass for "no such match" or an empty squad. The
+  // same goes for the reads below.
+  if (error) throw new Error(`Failed reading match ${id}: ${error.message}`);
+  if (!data) return null;
   return data as unknown as MatchWithTournament;
 }
 
@@ -78,7 +82,8 @@ export async function fetchLegOneScores(legOneMatchId: Id) {
     .select("team_a_id, team_b_id, team_a_score, team_b_score, status")
     .eq("id", legOneMatchId)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error) throw new Error(`Failed reading leg 1 (match ${legOneMatchId}): ${error.message}`);
+  if (!data) return null;
   return data as {
     team_a_id: number | null;
     team_b_id: number | null;
@@ -108,7 +113,7 @@ export async function fetchPlayersForTeam(teamId: Id): Promise<PlayerAssociation
     .eq("team_id", teamId)
     .order("player_id", { ascending: true });
 
-  if (error || !data) return [];
+  if (error) throw new Error(`Failed reading players of team ${teamId}: ${error.message}`);
   return normalizeTeamPlayers(data as TeamPlayersRowRaw[]);
 }
 
@@ -137,10 +142,9 @@ export async function fetchMatchStatsMap(matchId: Id) {
     )
     .eq("match_id", matchId);
 
+  if (error) throw new Error(`Failed reading stats of match ${matchId}: ${error.message}`);
   const map = new Map<number, MatchPlayerStatRow>();
-  if (!error && data) {
-    for (const row of data as any[]) map.set(row.player_id, row as MatchPlayerStatRow);
-  }
+  for (const row of data as any[]) map.set(row.player_id, row as MatchPlayerStatRow);
   return map;
 }
 
@@ -162,10 +166,9 @@ export async function fetchParticipantsMap(matchId: Id) {
     .select("id, match_id, team_id, player_id, played")
     .eq("match_id", matchId);
 
+  if (error) throw new Error(`Failed reading participants of match ${matchId}: ${error.message}`);
   const map = new Map<number, ParticipantRow>();
-  if (!error && data) {
-    for (const row of data as any[]) map.set(row.player_id, row as ParticipantRow);
-  }
+  for (const row of data as any[]) map.set(row.player_id, row as ParticipantRow);
   return map;
 }
 

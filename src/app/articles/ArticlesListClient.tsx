@@ -4,11 +4,11 @@
  * «Άρθρα & Ανακοινώσεις» (/articles). The page ground, header and filter
  * pills follow /tournaments; the cards are the flat boxes the page already had.
  *
- * Data: two fetches, merged, pinned first then newest first, and the
- * Όλα / Άρθρα / Ανακοινώσεις filter.
+ * The items come from the server (page.tsx, loadNews.ts), so the list is in the
+ * page's HTML; only the Όλα / Άρθρα / Ανακοινώσεις filter runs here.
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Fraunces, Archivo_Black, JetBrains_Mono, Figtree } from "next/font/google";
 import {
@@ -19,6 +19,8 @@ import {
   BUTTON_SHAPE,
 } from "@/app/lib/ui/flat";
 import { Pin as IconPin } from "lucide-react";
+import { formatInstant } from "@/app/lib/datetime";
+import type { NewsItem } from "./loadNews";
 
 // ───────────────────────────────────────────────────────────────────────
 // Typography (the same four faces as /tournaments)
@@ -52,37 +54,6 @@ const figtree = Figtree({
 // ───────────────────────────────────────────────────────────────────────
 // Types
 // ───────────────────────────────────────────────────────────────────────
-type Article = {
-  id: number;
-  title: string;
-  slug: string;
-  content: any;
-  excerpt: string | null;
-  featured_image: string | null;
-  published_at: string;
-};
-
-type Announcement = {
-  id: number;
-  title: string;
-  body: string;
-  format: "md" | "html" | "plain";
-  start_at: string | null;
-  created_at: string;
-  pinned: boolean;
-};
-
-type UnifiedItem = {
-  id: string;
-  type: "article" | "announcement";
-  title: string;
-  excerpt: string;
-  date: string;
-  link: string;
-  image?: string;
-  pinned?: boolean;
-};
-
 type Filter = "all" | "articles" | "announcements";
 
 // The two kinds' colours: sheets under the card, the label, the hover tint.
@@ -90,35 +61,6 @@ const BLUE = "#60a5fa";
 const AMBER = "#f59e0b";
 
 const pad2 = (n: number | string) => String(n).padStart(2, "0");
-
-// Function to extract first image from TipTap JSON content
-function extractFirstImage(content: any): string | null {
-  if (!content) return null;
-
-  try {
-    // TipTap stores content as { type: 'doc', content: [...] }
-    if (content.content && Array.isArray(content.content)) {
-      for (const node of content.content) {
-        // Check if this node is an image
-        if (node.type === "image" && node.attrs?.src) {
-          return node.attrs.src;
-        }
-        // Check nested content
-        if (node.content && Array.isArray(node.content)) {
-          for (const childNode of node.content) {
-            if (childNode.type === "image" && childNode.attrs?.src) {
-              return childNode.attrs.src;
-            }
-          }
-        }
-      }
-    }
-  } catch (error) {
-    console.error("Error extracting image from content:", error);
-  }
-
-  return null;
-}
 
 // ───────────────────────────────────────────────────────────────────────
 // Page ground (static; replaces the Vanta animation)
@@ -178,10 +120,9 @@ const PaperBackground: React.FC = () => (
 // Page header
 // ───────────────────────────────────────────────────────────────────────
 const PageHeader: React.FC<{
-  loading: boolean;
   articles: number;
   announcements: number;
-}> = ({ loading, articles, announcements }) => (
+}> = ({ articles, announcements }) => (
   <header className={`relative border-b ${LINE}`}>
     <div className="mx-auto max-w-[1400px] px-4 pt-8 pb-6 sm:px-6 md:pt-10 md:pb-8">
       {/* breadcrumb */}
@@ -210,18 +151,16 @@ const PageHeader: React.FC<{
           </p>
         </div>
 
-        {!loading && (
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#F3EFE6]/70">
-            <span className={`inline-flex items-center gap-2 ${CHIP} px-2.5 py-1`}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: BLUE }} />
-              Άρθρα · {pad2(articles)}
-            </span>
-            <span className={`inline-flex items-center gap-2 ${CHIP} px-2.5 py-1`}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: AMBER }} />
-              Ανακοινώσεις · {pad2(announcements)}
-            </span>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#F3EFE6]/70">
+          <span className={`inline-flex items-center gap-2 ${CHIP} px-2.5 py-1`}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: BLUE }} />
+            Άρθρα · {pad2(articles)}
+          </span>
+          <span className={`inline-flex items-center gap-2 ${CHIP} px-2.5 py-1`}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: AMBER }} />
+            Ανακοινώσεις · {pad2(announcements)}
+          </span>
+        </div>
       </div>
     </div>
   </header>
@@ -278,7 +217,7 @@ const FilterPills: React.FC<{
 );
 
 // ───────────────────────────────────────────────────────────────────────
-// Cards, loading and empty state: the flat boxes /articles already had.
+// Cards and empty state: the flat boxes /articles already had.
 // ───────────────────────────────────────────────────────────────────────
 // Announcement bodies are markdown: on a card they are plain text, so drop
 // the markdown marks and the emojis the notice templates put in.
@@ -290,9 +229,9 @@ const plainExcerpt = (text: string) =>
     .trim();
 
 const liveDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("el-GR", { year: "numeric", month: "short", day: "numeric" });
+  formatInstant(iso, { year: "numeric", month: "short", day: "numeric" });
 
-const AnnouncementCard: React.FC<{ item: UnifiedItem }> = ({ item }) => {
+const AnnouncementCard: React.FC<{ item: NewsItem }> = ({ item }) => {
   const publishedDate = liveDate(item.date);
   return (
     <Link href={item.link} className="group block">
@@ -333,7 +272,7 @@ const AnnouncementCard: React.FC<{ item: UnifiedItem }> = ({ item }) => {
   );
 };
 
-const ArticleCard: React.FC<{ item: UnifiedItem }> = ({ item }) => {
+const ArticleCard: React.FC<{ item: NewsItem }> = ({ item }) => {
   const publishedDate = liveDate(item.date);
   return (
     <Link href={item.link} className="group block">
@@ -419,13 +358,6 @@ const ArticleCard: React.FC<{ item: UnifiedItem }> = ({ item }) => {
   );
 };
 
-const LoadingGrid: React.FC = () => (
-  <div className="text-center py-20">
-    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-white/20 border-t-white"></div>
-    <p className="mt-4 text-white/90">Φόρτωση...</p>
-  </div>
-);
-
 const EmptyState: React.FC = () => (
   <div className="text-center py-20">
     <div className="inline-block p-6 rounded-full bg-white/10 backdrop-blur-sm mb-6">
@@ -451,72 +383,8 @@ const EmptyState: React.FC = () => (
 // ───────────────────────────────────────────────────────────────────────
 // MAIN
 // ───────────────────────────────────────────────────────────────────────
-export default function ArticlesListClient() {
-  const [items, setItems] = useState<UnifiedItem[]>([]);
+export default function ArticlesListClient({ items }: { items: NewsItem[] }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchContent() {
-      setLoading(true);
-      try {
-        // Fetch articles
-        const articlesRes = await fetch("/api/articles-public");
-        const articlesData = await articlesRes.json();
-        const articles: Article[] = articlesData.articles || [];
-
-        // Fetch announcements
-        const announcementsRes = await fetch("/api/announcements?active=1&offset=0&limit=50");
-        const announcementsData = await announcementsRes.json();
-        const announcements: Announcement[] = announcementsData.data || [];
-
-        // Transform articles
-        const articleItems: UnifiedItem[] = articles.map((article) => {
-          // Get featured image or extract first image from content
-          const image = article.featured_image || extractFirstImage(article.content);
-
-          return {
-            id: `article-${article.id}`,
-            type: "article" as const,
-            title: article.title,
-            excerpt: article.excerpt || "",
-            date: article.published_at,
-            link: `/article/${article.slug}`,
-            image: image || undefined,
-          };
-        });
-
-        // Transform announcements
-        const announcementItems: UnifiedItem[] = announcements.map((ann) => ({
-          id: `announcement-${ann.id}`,
-          type: "announcement" as const,
-          title: ann.title,
-          excerpt: ann.body.substring(0, 200) + (ann.body.length > 200 ? "..." : ""),
-          date: ann.start_at || ann.created_at,
-          link: `/announcement/${ann.id}`,
-          pinned: ann.pinned,
-        }));
-
-        // Combine and sort by date (newest first), with pinned items first
-        const combined = [...articleItems, ...announcementItems].sort((a, b) => {
-          // Pinned items always first
-          if (a.pinned && !b.pinned) return -1;
-          if (!a.pinned && b.pinned) return 1;
-
-          // Then sort by date
-          return new Date(b.date).getTime() - new Date(a.date).getTime();
-        });
-
-        setItems(combined);
-      } catch (error) {
-        console.error("Error fetching content:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchContent();
-  }, []);
 
   const filteredItems = items.filter((item) => {
     if (filter === "all") return true;
@@ -540,7 +408,6 @@ export default function ArticlesListClient() {
       <PaperBackground />
 
       <PageHeader
-        loading={loading}
         articles={articlesCount}
         announcements={announcementsCount}
       />
@@ -549,16 +416,12 @@ export default function ArticlesListClient() {
         <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 md:py-12">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <FilterPills filter={filter} setFilter={setFilter} counts={counts} />
-            {!loading && (
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-[#F3EFE6]/50 sm:inline">
-                {pad2(filteredItems.length)} / {pad2(items.length)}
-              </span>
-            )}
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-[#F3EFE6]/50 sm:inline">
+              {pad2(filteredItems.length)} / {pad2(items.length)}
+            </span>
           </div>
 
-          {loading ? (
-            <LoadingGrid />
-          ) : filteredItems.length === 0 ? (
+          {filteredItems.length === 0 ? (
             <EmptyState />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
