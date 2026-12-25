@@ -15,7 +15,6 @@ Grouped by theme.
 | Folder split `/api/tournaments/...` vs `/api/tournoua/[id]/matches/` (Greek transliteration) | Pick one. Currently `tournoua` is a one-endpoint orphan. |
 | Table `player` (singular) — every other table is plural | Cosmetic, but inconsistent. Document or rename behind a view. |
 | `disciplinary_actions.team_id` → `tournament_teams.id` (participation id, not team id) | Rename column to `tournament_team_id`. |
-| `signTournamentLogos` lives under `app/tournaments/` not `app/lib/` | Move to `lib/`. |
 | `vantatypes.ts` lives under `lib/Navbar/` | Move to a `lib/types/` folder. |
 
 ## 2. Duplicate / near-duplicate code

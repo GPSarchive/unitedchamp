@@ -43,7 +43,6 @@
 | [`lib/utils/images.ts`](../../../src/app/lib/utils/images.ts) | `safeImageSrc`, `parseStoragePath` |
 | [`lib/player-images.ts`](../../../src/app/lib/player-images.ts) | URL helper (deprecated) |
 | [`paiktes/SignedImg.tsx`](../../../src/app/paiktes/SignedImg.tsx) | Client component that signs on demand |
-| [`tournaments/signTournamentLogos.ts`](../../../src/app/tournaments/signTournamentLogos.ts) | Bulk-sign tournament logos |
 
 ## Known issues
 

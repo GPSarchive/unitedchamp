@@ -69,7 +69,6 @@ Steps:
 ## Lib / utilities
 
 - [`tournaments/loadTournamentIntoStore.tsx`](../../../src/app/tournaments/loadTournamentIntoStore.tsx) — the public-side read (joins many tables)
-- [`tournaments/signTournamentLogos.ts`](../../../src/app/tournaments/signTournamentLogos.ts) — signed-URL signing for logos
 - [`tournaments/useTournamentData.tsx`](../../../src/app/tournaments/useTournamentData.tsx) + `useStages.tsx` — client hooks
 - [`lib/repos/tournaments.ts`](../../../src/app/lib/repos/tournaments.ts) — list/get helpers
 - [`lib/utils/bracket.ts`](../../../src/app/lib/utils/bracket.ts) — KO bracket math

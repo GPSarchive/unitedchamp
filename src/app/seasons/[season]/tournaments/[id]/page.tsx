@@ -15,7 +15,7 @@ import { getSeasonByLabel } from "@/app/lib/seasons";
 import { loadTournamentIntoStore } from "@/app/tournaments/loadTournamentIntoStore";
 import { hideArchivedTeams } from "@/app/tournaments/hideArchivedTeams";
 import { getArchivedTeamIds } from "@/app/lib/archivedTeams";
-import { signSingleTournamentLogo } from "@/app/tournaments/signTournamentLogos";
+import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import TournamentClientV2Dark from "@/app/tournaments/[id]/v2-dark/TournamentClientV2Dark";
 
 export default async function ArchivedTournamentPage({
@@ -48,8 +48,7 @@ export default async function ArchivedTournamentPage({
   if (data.tournament.season !== label) notFound();
   if (season.status === "active") redirect(`/tournaments/${tournamentId}`);
 
-  const signedLogo = await signSingleTournamentLogo(data.tournament.logo);
-  const tournament = { ...data.tournament, logo: signedLogo };
+  const tournament = { ...data.tournament, logo: resolveImageUrl(data.tournament.logo, ImageType.TOURNAMENT) };
   const hub = `/seasons/${encodeURIComponent(label)}`;
 
   return (

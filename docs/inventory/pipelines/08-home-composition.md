@@ -50,7 +50,6 @@ Tournaments CTA uses the same `EditorialTournamentsGrid` (re-exported locally in
 ## Lib / utilities
 
 - [`lib/fetchRecentNewsCount.ts`](../../../src/app/lib/fetchRecentNewsCount.ts) — the only fetcher not duplicated
-- [`tournaments/signTournamentLogos.ts`](../../../src/app/tournaments/signTournamentLogos.ts)
 - [`lib/image-config.ts`](../../../src/app/lib/image-config.ts) — `resolveImageUrl`
 - Date helpers (`parseIsoPreserveClock`, `toNaiveIso`, `addMinutesNaive`, `partsToIso`) — **also duplicated** between the two pages
 - Fonts: Fraunces, Archivo Black, JetBrains Mono, Figtree
