@@ -1,5 +1,4 @@
 // app/tournaments/[id]/v2/page.tsx
-// ISR: must stay well under the 5-min signed-logo TTL (signTournamentLogos.ts)
 export const revalidate = 60;
 
 // Required for ISR on a dynamic segment: without generateStaticParams the App
@@ -15,7 +14,7 @@ import { getSeasonStatusCached } from "@/app/lib/seasonScope";
 import { loadTournamentIntoStore } from "@/app/tournaments/loadTournamentIntoStore";
 import { hideArchivedTeams } from "@/app/tournaments/hideArchivedTeams";
 import { getArchivedTeamIds } from "@/app/lib/archivedTeams";
-import { signSingleTournamentLogo } from "@/app/tournaments/signTournamentLogos";
+import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import TournamentClientV2 from "./TournamentClientV2";
 import { notFound, redirect } from "next/navigation";
 
@@ -49,7 +48,6 @@ export default async function TournamentV2Page(
     redirect(`/seasons/${encodeURIComponent(season)}/tournaments/${tournamentId}`);
   }
 
-  const signedLogo = await signSingleTournamentLogo(data.tournament.logo);
-  const tournament = { ...data.tournament, logo: signedLogo };
+  const tournament = { ...data.tournament, logo: resolveImageUrl(data.tournament.logo, ImageType.TOURNAMENT) };
   return <TournamentClientV2 initialData={{ ...data, tournament }} />;
 }

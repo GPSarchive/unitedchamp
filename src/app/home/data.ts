@@ -20,7 +20,6 @@ import {
 import { MatchRowRaw, CalendarEvent, normalizeTeam } from "@/app/lib/types";
 import { resolveImageUrl, ImageType } from "@/app/lib/image-config";
 import type { Tournament } from "@/app/tournaments/useTournamentData";
-import { signTournamentLogos } from "@/app/tournaments/signTournamentLogos";
 
 import {
   parseIsoPreserveClock,
@@ -80,7 +79,8 @@ export const fetchMatchesWithTeams = cache(async () => {
   return withoutArchivedMatches(all, await getArchivedTeamIds());
 });
 
-// Six most-recent tournaments, with team + match counts and signed logo URLs.
+// Six most-recent tournaments, with team + match counts. Logos are permanent
+// public URLs: this page is cached, so an expiring signed URL would break in it.
 export const fetchTournaments = cache(async (): Promise<Tournament[]> => {
   const { season } = await getActiveScope();
   const { data, error } = await supabaseAdmin
@@ -106,11 +106,12 @@ export const fetchTournaments = cache(async (): Promise<Tournament[]> => {
     winner_team_id: archived.has(Number(t.winner_team_id)) ? null : t.winner_team_id,
     teams_count: withoutArchivedTeamRows(t.tournament_teams, archived).length,
     matches_count: withoutArchivedMatches(t.matches, archived).length,
+    logo: resolveImageUrl(t.logo, ImageType.TOURNAMENT),
     tournament_teams: undefined,
     matches: undefined,
   }));
 
-  return signTournamentLogos(withCounts as Tournament[]);
+  return withCounts as Tournament[];
 });
 
 // Most-recent 20 matches of the ACTIVE season that have a video_url, with

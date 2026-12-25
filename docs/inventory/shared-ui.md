@@ -113,7 +113,7 @@ Big folder, lots of redesign drift:
 | **Stats** | `PlayerStats.tsx`, `components/PlayerStatistics.tsx` (two locations) |
 | **Other primitives** | `TeamCard.tsx`, `TournamentHeader.tsx`, `StageMatchesTabs.tsx`, `StageStandingsMiniPublic.tsx` |
 | **Data hooks** | `useTournamentData.tsx`, `useTournamentData copy.tsx` (**dead**), `useStages.tsx` |
-| **Misc** | `loadTournamentIntoStore.tsx`, `signTournamentLogos.ts`, `actions.ts`, `loading.tsx`, `TournamentDebug.tsx` (**probably debug-only**) |
+| **Misc** | `loadTournamentIntoStore.tsx`, `actions.ts`, `loading.tsx`, `TournamentDebug.tsx` (**probably debug-only**) |
 
 **Multiple confirmed dead-end candidates in this folder** — collect for [dead-ends.md](dead-ends.md):
 
