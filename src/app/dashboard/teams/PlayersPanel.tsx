@@ -21,7 +21,11 @@ type Props = {
   isLoading: boolean;
   error?: string | null;
   onOpenPlayer: (playerId: number) => void;
+  /** Lets the owner keep its copy of the roster current, so it survives this panel unmounting. */
+  onRosterChange?: (update: RosterUpdate) => void;
 };
+
+export type RosterUpdate = (roster: PlayerAssociation[]) => PlayerAssociation[];
 
 async function safeJson(res: Response) {
   try {
@@ -52,11 +56,16 @@ export default function PlayersPanel({
   isLoading,
   error,
   onOpenPlayer,
+  onRosterChange,
 }: Props) {
   // "Αφαίρεση & αρχειοθέτηση" ends in DELETE /api/players/[id], admin-only.
   const isAdmin = useIsAdmin();
   const [list, setList] = useState<PlayerAssociation[]>(associations ?? []);
   useEffect(() => setList(associations ?? []), [associations]);
+  const updateRoster = (update: RosterUpdate) => {
+    setList(update);
+    onRosterChange?.(update);
+  };
 
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"existing" | "create">("existing");
@@ -168,7 +177,7 @@ export default function PlayersPanel({
       const data = (await safeJson(res)) ?? {};
       if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
       const assoc = data.association as PlayerAssociation;
-      setList((xs) => (xs.some((a) => a.player.id === assoc.player.id) ? xs : [...xs, assoc]));
+      updateRoster((xs) => (xs.some((a) => a.player.id === assoc.player.id) ? xs : [...xs, assoc]));
       setResults((xs) => xs.filter((p) => p.id !== playerId));
       setPrevPlayers((xs) => xs.filter((p) => p.id !== playerId));
       if (!opts.quiet) {
@@ -291,7 +300,7 @@ export default function PlayersPanel({
       const body = await safeJson(res);
       if (!res.ok) throw new Error(body?.error || `HTTP ${res.status}`);
 
-      setList((xs) => body.playerAssociations ?? xs.filter((a: PlayerAssociation) => a.player.id !== playerId));
+      updateRoster((xs) => body.playerAssociations ?? xs.filter((a: PlayerAssociation) => a.player.id !== playerId));
     } catch (e: any) {
       alert(e?.message ?? String(e));
     }
@@ -323,7 +332,7 @@ export default function PlayersPanel({
       const archiveBody = await safeJson(archiveRes);
       if (!archiveRes.ok) throw new Error(archiveBody?.error || `HTTP ${archiveRes.status}`);
 
-      setList((xs) => body.playerAssociations ?? xs.filter((a: PlayerAssociation) => a.player.id !== playerId));
+      updateRoster((xs) => body.playerAssociations ?? xs.filter((a: PlayerAssociation) => a.player.id !== playerId));
     } catch (e: any) {
       alert(e?.message ?? String(e));
     }
@@ -423,27 +432,21 @@ export default function PlayersPanel({
         )}
       </div>
 
-      {/* Side drawer for adding players */}
-      {typeof window !== 'undefined' && createPortal(
+      {/* Side drawer for adding players. Rendered only while open: a hidden one
+          still grabs the focus (autoFocus) and costs a full-screen blur layer. */}
+      {open && createPortal(
         <div
-          className={`fixed inset-0 z-[100] transition ${
-            open ? "pointer-events-auto" : "pointer-events-none"
-          }`}
-          aria-hidden={!open}
+          className="fixed inset-0 z-[100]"
         >
         {/* Backdrop */}
         <div
-          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity ${
-            open ? "opacity-100" : "opacity-0"
-          }`}
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in"
           onClick={() => setOpen(false)}
         />
 
         {/* Side panel */}
         <div
-  className={`absolute right-0 top-0 h-full w-full sm:w-[600px] md:w-[700px] lg:w-[800px] bg-zinc-950 border-l border-white/10 shadow-2xl transition-transform flex flex-col ${
-    open ? "translate-x-0" : "translate-x-full"
-  }`}
+  className="absolute right-0 top-0 h-full w-full sm:w-[600px] md:w-[700px] lg:w-[800px] bg-zinc-950 border-l border-white/10 shadow-2xl flex flex-col animate-in slide-in-from-right"
 >
           {/* Panel header */}
           <div className="flex items-center justify-between p-4 border-b border-white/10 bg-zinc-900/50 shrink-0">

@@ -8,6 +8,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Search, X } from "lucide-react";
+import { foldName } from "@/app/lib/playerSearch";
 
 export type OldTeamSource = {
   id: number;
@@ -32,9 +33,9 @@ export default function CopyFromOldTeam({
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
+    const term = foldName(q);
     if (!term) return sources;
-    return sources.filter((s) => s.name.toLowerCase().includes(term));
+    return sources.filter((s) => foldName(s.name).includes(term));
   }, [sources, q]);
 
   async function create(src: OldTeamSource) {
@@ -94,7 +95,7 @@ export default function CopyFromOldTeam({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Αναζήτηση παλιάς ομάδας"
-                className="w-full rounded-lg border border-white/15 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/40"
+                className="w-full rounded-lg border border-white/15 bg-zinc-900 py-2 pl-9 pr-3 text-base text-white sm:text-sm placeholder:text-white/40"
               />
             </div>
             <button

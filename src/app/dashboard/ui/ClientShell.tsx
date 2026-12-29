@@ -121,7 +121,7 @@ export default function ClientShell({
           wide child (a table, a toolbar) stretches every dashboard page. */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-black/60 backdrop-blur px-3 md:px-6 py-3 flex items-center gap-3">
+        <header className="below-nav sticky z-30 border-b border-white/10 bg-black/60 backdrop-blur px-3 md:px-6 py-3 flex items-center gap-3">
           <button
             className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-lg border border-white/15 bg-zinc-900 hover:bg-zinc-800"
             onClick={() => setOpen(true)}
