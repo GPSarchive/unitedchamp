@@ -21,12 +21,15 @@ import PlayersPanel from "./PlayersPanel";
 import TeamRowEditor from "./TeamRowEditor";
 import { safeJson, signIfNeeded } from "./teamHelpers";
 import { useIsAdmin } from "../ui/DashboardRole";
+import { foldName } from "@/app/lib/playerSearch";
 
 import type { TeamRow, PlayerAssociation } from "@/app/lib/types";
 
 type TeamRowWithArchived = TeamRow & { deleted_at?: string | null };
 
-function useTeams(initial: TeamRowWithArchived[] | undefined, includeAll: boolean) {
+// Always holds archived teams too (like the server's initial rows); the
+// checkbox only filters what is shown.
+function useTeams(initial: TeamRowWithArchived[] | undefined) {
   const [rows, setRows] = useState<TeamRowWithArchived[]>(initial ?? []);
   const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ function useTeams(initial: TeamRowWithArchived[] | undefined, includeAll: boolea
         typeof window !== "undefined" ? window.location.origin : "http://localhost"
       );
       url.searchParams.set("sign", "1");
-      if (includeAll) url.searchParams.set("include", "all");
+      url.searchParams.set("include", "all");
       const res = await fetch(url.toString(), { credentials: "include" });
       const body = await safeJson(res);
       if (!res.ok) throw new Error(body?.error || `HTTP ${res.status}`);
@@ -51,15 +54,11 @@ function useTeams(initial: TeamRowWithArchived[] | undefined, includeAll: boolea
     } finally {
       setLoading(false);
     }
-  }, [includeAll]);
+  }, []);
 
   useEffect(() => {
     if (!initial) void load();
   }, [initial, load]);
-
-  useEffect(() => {
-    if (!initial) void load();
-  }, [includeAll, initial, load]);
 
   return { rows, setRows, loading, error, load };
 }
@@ -74,7 +73,7 @@ export default function AdminTeamsGridClient({
   const isAdmin = useIsAdmin();
 
   const [showArchived, setShowArchived] = useState(false);
-  const { rows, setRows, loading, error, load } = useTeams(initialRows, showArchived);
+  const { rows, setRows, loading, error, load } = useTeams(initialRows);
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [q, setQ] = useState("");
@@ -85,13 +84,13 @@ export default function AdminTeamsGridClient({
   const [playersErr, setPlayersErr] = useState<Record<number, string | null>>({});
 
   const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (!term) return rows;
+    // Folded on both sides: «Αστέρας» finds «ΑΣΤΕΡΑΣ» (phones add the accents).
+    const term = foldName(q);
     return rows.filter((r) => {
-      const am = (r as any).am ? String((r as any).am).toLowerCase() : "";
-      return r.name.toLowerCase().includes(term) || am.includes(term);
+      if (r.deleted_at && !showArchived) return false;
+      return !term || foldName(r.name).includes(term) || foldName(r.am).includes(term);
     });
-  }, [rows, q]);
+  }, [rows, q, showArchived]);
 
   async function remove(id: number) {
     if (
@@ -352,13 +351,21 @@ export default function AdminTeamsGridClient({
                   {/* PlayersPanel */}
                   <div className="rounded-xl border border-orange-400/20 bg-gradient-to-b from-orange-500/10 to-transparent p-4 flex-1 overflow-y-auto">
                   <h3 className="text-sm font-semibold text-white/90 mb-3">Παίκτες ομάδας</h3>
-                  <PlayersPanel
-                    teamId={r.id}
-                    associations={assoc}
-                    isLoading={isLoading}
-                    error={err || null}
-                    onOpenPlayer={(playerId: number) => handleOpenPlayer(playerId)}
-                  />
+                  {isExpanded && (
+                    <PlayersPanel
+                      teamId={r.id}
+                      associations={assoc}
+                      isLoading={isLoading}
+                      error={err || null}
+                      onOpenPlayer={(playerId: number) => handleOpenPlayer(playerId)}
+                      onRosterChange={(update) =>
+                        setPlayersByTeam((m) => {
+                          const roster = m[r.id];
+                          return roster ? { ...m, [r.id]: update(roster) } : m;
+                        })
+                      }
+                    />
+                  )}
                 </div>
 
                   {archived && r.deleted_at ? (
