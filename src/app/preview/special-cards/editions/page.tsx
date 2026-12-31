@@ -1,7 +1,7 @@
 // Preview route — every edition of the player card side by side: the normal
-// card, «Θρύλος» (version 1) and the four editions made from the FIFA 16
+// card, «Θρύλος» (version 1), the four editions made from the FIFA 16
 // colourings — «Ομάδα της Χρονιάς», «Ομάδα της Εβδομάδας» (in red), «Ήρωας»,
-// «Επαγγελματίας». The same players in each: with a photo, with another
+// «Επαγγελματίας» — and the four of 2026-12-31 (../opus). The same players in each: with a photo, with another
 // photo, without a photo; then the mini cards, on their own and one of each
 // among normal minis, as they would stand in a list. Real players from the
 // players directory; static + ISR like the directory itself.
@@ -25,6 +25,14 @@ import TotwMiniCard from "../totw/v1/TotwMiniCard";
 import TotwShieldCard from "../totw/v1/TotwShieldCard";
 import TotyMiniCard from "../toty/v1/TotyMiniCard";
 import TotyShieldCard from "../toty/v1/TotyShieldCard";
+import OneDayGloryMiniCard from "../one-day-glory/opus/OneDayGloryMiniCard";
+import OneDayGloryShieldCard from "../one-day-glory/opus/OneDayGloryShieldCard";
+import SelectionsMiniCard from "../selections/opus/SelectionsMiniCard";
+import SelectionsShieldCard from "../selections/opus/SelectionsShieldCard";
+import WinterChampionsMiniCard from "../winter-champions/opus/WinterChampionsMiniCard";
+import WinterChampionsShieldCard from "../winter-champions/opus/WinterChampionsShieldCard";
+import WinterHeroesMiniCard from "../winter-heroes/opus/WinterHeroesMiniCard";
+import WinterHeroesShieldCard from "../winter-heroes/opus/WinterHeroesShieldCard";
 
 export const revalidate = 300;
 
@@ -44,6 +52,10 @@ const EDITIONS = [
   { key: "totw", label: "Ομάδα της Εβδομάδας", href: "/preview/special-cards/totw/v1", Big: TotwShieldCard, Mini: TotwMiniCard },
   { key: "hero", label: "Ήρωας", href: "/preview/special-cards/heroes/v1", Big: HeroShieldCard, Mini: HeroMiniCard },
   { key: "pro", label: "Επαγγελματίας", href: "/preview/special-cards/pro-players/v1", Big: ProShieldCard, Mini: ProMiniCard },
+  { key: "winter-champions", label: "Winter Champions", href: "/preview/special-cards/opus", Big: WinterChampionsShieldCard, Mini: WinterChampionsMiniCard },
+  { key: "one-day-glory", label: "One Day Glory", href: "/preview/special-cards/opus", Big: OneDayGloryShieldCard, Mini: OneDayGloryMiniCard },
+  { key: "winter-heroes", label: "Winter Heroes", href: "/preview/special-cards/opus", Big: WinterHeroesShieldCard, Mini: WinterHeroesMiniCard },
+  { key: "selections", label: "Ultrachamp Selections", href: "/preview/special-cards/opus", Big: SelectionsShieldCard, Mini: SelectionsMiniCard },
 ] as const;
 
 /**
@@ -119,7 +131,7 @@ export default async function SpecialEditionsPage() {
 
   // A list of normal minis with one of each edition among them: photos and
   // no photos mixed, as a real list would be.
-  const listPicks = [...withPhoto.slice(0, 7), ...withoutPhoto.slice(0, 5)].sort((a, b) => a.player.id - b.player.id);
+  const listPicks = [...withPhoto.slice(0, 11), ...withoutPhoto.slice(0, 8)].sort((a, b) => a.player.id - b.player.id);
   const specials = EDITIONS.filter((edition) => edition.key !== "normal");
   const specialAt = new Map(specials.map((edition, i) => [1 + i * 2, edition] as const));
 

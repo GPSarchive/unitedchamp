@@ -22,6 +22,8 @@ import {
   useFramings,
   type Framing,
 } from "./framing";
+import { SKIN_CARDS } from "@/app/dashboard/protathlites/skinCards";
+import { CARD_SKINS } from "@/app/dashboard/protathlites/skins";
 import LegendMiniCardV1 from "./legend/v1/LegendMiniCard";
 import LegendShieldCardV1 from "./legend/v1/LegendShieldCard";
 import LegendMiniCardV2 from "./legend/v2/LegendMiniCard";
@@ -37,13 +39,21 @@ export type InspectedPlayer = {
   stats: StatTuple | null;
 };
 
-type StyleKey = "normal" | "legend1" | "legend2";
+/** The four cards of 2026-12-31, drawn as the dashboard draws them (skinCards.tsx). */
+const NEW_SKINS = ["winter-champions", "one-day-glory", "winter-heroes", "selections"] as const;
+type NewSkin = (typeof NEW_SKINS)[number];
+type StyleKey = "normal" | "legend1" | "legend2" | NewSkin;
 type Who = "photo" | "nophoto" | "all";
+
+function isNewSkin(key: string): key is NewSkin {
+  return (NEW_SKINS as readonly string[]).includes(key);
+}
 
 const STYLES: { key: StyleKey; label: string }[] = [
   { key: "normal", label: "Κανονική" },
   { key: "legend1", label: "Θρύλος 1" },
   { key: "legend2", label: "Θρύλος 2" },
+  ...CARD_SKINS.flatMap(({ key, label }) => (isNewSkin(key) ? [{ key, label }] : [])),
 ];
 
 const STEP = 12;
@@ -60,6 +70,10 @@ function BigCard({ style, player }: { style: StyleKey; player: InspectedPlayer }
     stats: player.stats,
     intro: false,
   };
+  if (isNewSkin(style)) {
+    const { Big } = SKIN_CARDS[style];
+    return <Big {...props} />;
+  }
   if (style === "legend1") return <LegendShieldCardV1 {...props} />;
   if (style === "legend2") return <LegendShieldCardV2 {...props} />;
   return <HoloShieldCard {...props} />;
@@ -71,6 +85,10 @@ function SmallCard({ style, player }: { style: StyleKey; player: InspectedPlayer
     logo: player.team?.logo ?? null,
     initial: (player.last || player.first || "?").charAt(0).toUpperCase(),
   };
+  if (isNewSkin(style)) {
+    const { Mini } = SKIN_CARDS[style];
+    return <Mini {...props} />;
+  }
   if (style === "legend1") return <LegendMiniCardV1 {...props} />;
   if (style === "legend2") return <LegendMiniCardV2 {...props} />;
   return <MiniCard {...props} />;
