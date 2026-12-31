@@ -19,6 +19,12 @@ export const CARD_SKINS = [
   { key: "totw", label: "Ομάδα της Εβδομάδας" },
   { key: "hero", label: "Champions" },
   { key: "pro", label: "Ομάδα της Χρονιάς" },
+  // The owner's second list (2026-12-31): green-red with a beanie · orange-purple
+  // (the best players of the Ultra Cup) · green · yellow.
+  { key: "winter-champions", label: "Winter Champions" },
+  { key: "one-day-glory", label: "One Day Glory" },
+  { key: "winter-heroes", label: "Winter Heroes" },
+  { key: "selections", label: "Ultrachamp Selections" },
 ] as const;
 
 export type SkinKey = (typeof CARD_SKINS)[number]["key"];

@@ -8,7 +8,7 @@
 //
 // - One skin per player: when a player holds several, the first in the
 //   dashboard's list wins (CARD_SKINS order: Θρύλος, ΤΟΤΥ, ΤΟΤW, Ήρωας,
-//   Επαγγελματίας).
+//   Επαγγελματίας, then the four added on 2026-12-31).
 // - The card wears the logo of the team chosen on the dashboard; no team
 //   chosen = the logo the page would show anyway.
 // - Read with the service role (the table is admin-only under RLS) and cached
